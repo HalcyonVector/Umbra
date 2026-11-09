@@ -1,14 +1,12 @@
 # Umbra: Live ISS Tracker and Naked-Eye Pass Predictor
 
-[![CI](https://github.com/HalcyonVector/Umbra/actions/workflows/ci.yml/badge.svg)](https://github.com/HalcyonVector/Umbra/actions/workflows/ci.yml)
-
 A live mission-control dashboard for the International Space Station. It shows where the station is right now on a real world map, the track it has flown and the path it takes next, the live day/night line, who is on board, and exactly when it will next pass over you bright enough to see with your own eyes. Each pass comes with a polar sky chart showing which direction to face, how high it climbs and where it sets. The predictor is built from scratch: it derives the orbit from consecutive live position fixes and checks the real astronomical condition for a visible pass (station sunlit, your sky dark, both lined up), not a lookup table.
 
-Built with React, TypeScript, Leaflet and Express, entirely on free, keyless public data (wheretheiss.at, Open Notify and a community crew feed), running for $0/month on Render.
+Built with React, TypeScript, Leaflet and Express on keyless public data (wheretheiss.at, Open Notify and a community crew feed), hosted on Render.
 
 > **What it's for:** leave it open in a tab to watch the station cross the planet in real time, then set your location and find out when to step outside and look up.
 
-**Live demo:** [umbra-0nnj.onrender.com](https://umbra-0nnj.onrender.com/) (Render's free tier sleeps when idle, so the first load can take up to a minute)
+**Live demo:** [umbra-0nnj.onrender.com](https://umbra-0nnj.onrender.com/) (the Render deployment sleeps when idle, so the first load can take up to a minute)
 
 ![Dashboard: live map, session stats, crew roster and pass predictor](docs/screenshots/dashboard.png)
 
@@ -293,7 +291,7 @@ npm test
 - **Free upstream services.** None of the feeds has an uptime guarantee. When both position feeds are down, the app keeps propagating the last derived orbit and says so in the header.
 - **"People in space" isn't ISS-only.** The roster includes other crewed stations, such as Tiangong, grouped separately.
 - **Map tiles need a connection.** The basemap has no offline fallback.
-- **Render's free tier sleeps when idle**, so the first visit after a quiet spell is slow.
+- **The Render deployment sleeps when idle**, so the first visit after a quiet spell is slow.
 - **Session stats reset on reload** by design; only the ground track persists.
 
 ---
@@ -316,6 +314,6 @@ GitHub: [@HalcyonVector](https://github.com/HalcyonVector)
 
 ---
 
-## 📄 License
+## License
 
 MIT License. See [LICENSE](./LICENSE). Free to use, modify, and distribute, with no warranty.
