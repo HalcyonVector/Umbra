@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { feature } from 'topojson-client';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 import worldCountries from 'world-atlas/countries-110m.json';
+import seed from './data/seed.json';
+import { fetchTle } from './inputs/feeds';
 import { useIssFeed } from './inputs/useIssFeed';
 import { useCrewFeed } from './inputs/useCrewFeed';
 import { useWakeLock } from './inputs/useWakeLock';
@@ -11,6 +13,7 @@ import { computeGroundSpeedKmh, computeBearingDeg, pruneTrail, type TrackPoint }
 import { findCountryAt, computeBBox, type CountryFeature, type CountryGeometry } from './orbital/countryLookup';
 import { deriveOrbitalElements, propagateSubSatellitePoint, orbitalPhaseAt, type OrbitalElements } from './orbital/groundTrackPropagator';
 import { predictVisiblePasses, predictLocalTwilightTransition, findBestViewingSpotNow } from './orbital/eventPrediction';
+import { calculateFix, tleEpochMs, REFRESH_TLE_AGE_MS, type Tle } from './orbital/publishedOrbit';
 import { slantRangeKm, shadowDepressionDeg } from './orbital/visibility';
 import { haversineDistanceKm } from './orbital/greatCircle';
 import { loadTrail, saveTrail } from './lib/trailStore';
@@ -60,7 +63,11 @@ export default function App() {
   const [trail, setTrail] = useState<TrackPoint[]>(() => loadTrail());
   const [groundSpeedKmh, setGroundSpeedKmh] = useState<number | null>(null);
   const [bearingDeg, setBearingDeg] = useState<number | null>(null);
-  const [orbitalElements, setOrbitalElements] = useState<OrbitalElements | null>(null);
+  // The published orbit gives a calculated position from the first frame;
+  // live fixes replace it as soon as two have arrived.
+  const [tle, setTle] = useState<Tle | null>(seed.tle);
+  const [calculated, setCalculated] = useState(() => calculateFix(seed.tle, Date.now()));
+  const [orbitalElements, setOrbitalElements] = useState<OrbitalElements | null>(calculated?.elements ?? null);
   const [sunriseCount, setSunriseCount] = useState(0);
   const [sunsetCount, setSunsetCount] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -111,7 +118,7 @@ export default function App() {
   // mean altitude and a speed derived from consecutive fixes.
   const measuredAltitudeKm = livePosition?.altitudeKm ?? null;
   const measuredVelocityKmh = livePosition?.velocityKmh ?? null;
-  const altitudeKm = measuredAltitudeKm ?? ISS_MEAN_ALTITUDE_KM;
+  const altitudeKm = measuredAltitudeKm ?? calculated?.altitudeKm ?? ISS_MEAN_ALTITUDE_KM;
 
   // world-atlas ships pre-built TopoJSON country polygons (ISC-licensed) -
   // loaded once and point-in-polygon tested on every position update,
@@ -168,8 +175,35 @@ export default function App() {
     });
   }, [livePosition]);
 
-  // If the live ISS feed never responds (Open Notify and its fallback both
-  // down), don't leave the map and telemetry blank forever, seed a one-time
+  // The page is rebuilt daily with a fresh orbit. If that has lapsed, ask for
+  // a newer one rather than calculating from an old orbit.
+  useEffect(() => {
+    if (tle && Date.now() - tleEpochMs(tle) < REFRESH_TLE_AGE_MS) return;
+    let cancelled = false;
+    fetchTle().then((next) => {
+      if (cancelled) return;
+      const fix = calculateFix(next, Date.now());
+      setTle(next);
+      if (!fix) return;
+      setCalculated(fix);
+      setOrbitalElements((current) => (prevPositionRef.current ? current : fix.elements));
+    }).catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // While the live feed is down, keep recalculating from the published orbit,
+  // which stays accurate far longer than the simplified model running on alone.
+  useEffect(() => {
+    if (consecutiveFailures < 2) return;
+    const fix = calculateFix(tle, Date.now());
+    if (!fix) return;
+    setCalculated(fix);
+    setOrbitalElements(fix.elements);
+  }, [consecutiveFailures, tle]);
+
+  // With no live feed and no usable published orbit, don't leave the map and
+  // telemetry blank forever, seed a one-time
   // estimate from the last two points of the persisted ground track (see
   // lib/trailStore.ts), so there's something to look at instead of an
   // indefinite "waiting for telemetry" state. The moment a real fix arrives,
@@ -217,7 +251,8 @@ export default function App() {
     const elevationDeg = solarElevationDeg(displayPosition.lat, displayPosition.lon, date);
     const orbitalSpeedKmS = measuredVelocityKmh != null
       ? measuredVelocityKmh / 3600
-      : groundSpeedKmh != null ? groundSpeedToOrbitalSpeedKmS(groundSpeedKmh, altitudeKm) : null;
+      : groundSpeedKmh != null ? groundSpeedToOrbitalSpeedKmS(groundSpeedKmh, altitudeKm)
+        : calculated ? calculated.velocityKmh / 3600 : null;
 
     return {
       altitudeKm,
@@ -234,7 +269,7 @@ export default function App() {
       crewCount,
       orbitalPhase: phase,
     };
-  }, [displayPosition, orbitalElements, nowMs, countries, groundSpeedKmh, bearingDeg, crewFeedCount, altitudeKm, measuredAltitudeKm, measuredVelocityKmh]);
+  }, [displayPosition, orbitalElements, nowMs, countries, groundSpeedKmh, bearingDeg, crewFeedCount, altitudeKm, measuredAltitudeKm, measuredVelocityKmh, calculated]);
 
   const solarState = resolveSolarState(telemetry.isDaylight, telemetry.elevationDeg, telemetry.altitudeKm);
 
@@ -432,6 +467,7 @@ export default function App() {
         consecutiveFailures={consecutiveFailures}
         lastFixMs={lastFixMs}
         source={livePosition?.source ?? null}
+        calculated={calculated !== null}
         onShowHelp={() => setShowTour(true)}
       />
 

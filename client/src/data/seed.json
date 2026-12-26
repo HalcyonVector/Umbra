@@ -1,0 +1,93 @@
+{
+  "tle": {
+    "line1": "1 25544U 98067A   26359.70258256  .00006352  00000+0  11918-3 0  9998",
+    "line2": "2 25544  51.6324  72.1812 0006646 167.1757 192.9402 15.49996160601442"
+  },
+  "crew": {
+    "fetchedAt": "2026-12-26T10:19:32.975Z",
+    "number": 10,
+    "iss_expedition": 75,
+    "people": [
+      {
+        "name": "Zhu Yangzhu",
+        "spacecraft": "Shenzhou 23",
+        "iss": false,
+        "agency": "CMSA",
+        "position": "Commander",
+        "country": "China"
+      },
+      {
+        "name": "Pyotr Dubrov",
+        "spacecraft": "Soyuz MS-29",
+        "iss": true,
+        "agency": "Roscosmos",
+        "position": "Commander",
+        "country": "Russia"
+      },
+      {
+        "name": "Anna Kikina",
+        "spacecraft": "Soyuz MS-29",
+        "iss": true,
+        "agency": "Roscosmos",
+        "position": "Flight Engineer",
+        "country": "Russia"
+      },
+      {
+        "name": "Anil Menon",
+        "spacecraft": "Soyuz MS-29",
+        "iss": true,
+        "agency": "NASA",
+        "position": "Flight Engineer",
+        "country": "United States"
+      },
+      {
+        "name": "Jessica Watkins",
+        "spacecraft": "Crew-13 Dragon",
+        "iss": true,
+        "agency": "NASA",
+        "position": "Flight Engineer",
+        "country": "United States"
+      },
+      {
+        "name": "Luke Delaney",
+        "spacecraft": "Crew-13 Dragon",
+        "iss": true,
+        "agency": "NASA",
+        "position": "Flight Engineer",
+        "country": "United States"
+      },
+      {
+        "name": "Joshua Kutryk",
+        "spacecraft": "Crew-13 Dragon",
+        "iss": true,
+        "agency": "CSA",
+        "position": "Flight Engineer",
+        "country": "Canada"
+      },
+      {
+        "name": "Sergey Teteryatnikov",
+        "spacecraft": "Crew-13 Dragon",
+        "iss": true,
+        "agency": "Roscosmos",
+        "position": "Flight Engineer",
+        "country": "Russia"
+      },
+      {
+        "name": "Tang Hongbo",
+        "spacecraft": "Shenzhou 24",
+        "iss": false,
+        "agency": "CMSA",
+        "position": "Commander",
+        "country": "China"
+      },
+      {
+        "name": "Wu Yi",
+        "spacecraft": "Shenzhou 24",
+        "iss": false,
+        "agency": "CMSA",
+        "position": "Flight Engineer",
+        "country": "China"
+      }
+    ]
+  }
+}

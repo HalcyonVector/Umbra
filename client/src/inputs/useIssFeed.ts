@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import type { IssFeedResponse, IssPosition } from '../types';
+import type { IssPosition } from '../types';
+import { fetchIssPosition } from './feeds';
 
 const POLL_MS = 5000;
 
 /**
- * Polls the server's ISS position proxy (GET /api/iss) on an interval. The
- * server caches for ~4s (see server/src/routes/iss.js), so this cadence is
- * matched to that. The caller is responsible for noticing when
- * `position.timestampMs` actually changed (a new sample) vs. a cached repeat.
+ * Polls the live ISS position on an interval, well inside the feed's limit of
+ * 350 requests per 5 minutes for each visitor. The caller is responsible for noticing when
+ * `position.timestampMs` actually changed (a new sample) vs. a repeat.
  */
 export function useIssFeed(pollMs: number = POLL_MS) {
   const [position, setPosition] = useState<IssPosition | null>(null);
@@ -22,11 +22,9 @@ export function useIssFeed(pollMs: number = POLL_MS) {
 
     async function poll() {
       try {
-        const res = await fetch('/api/iss');
-        if (!res.ok) throw new Error(`iss API responded ${res.status}`);
-        const data: IssFeedResponse = await res.json();
+        const next = await fetchIssPosition();
         if (cancelledRef.current) return;
-        setPosition(data.position);
+        setPosition(next);
         setError(null);
         setConsecutiveFailures(0);
         setLastFixMs(Date.now());

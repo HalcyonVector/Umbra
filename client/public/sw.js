@@ -1,6 +1,7 @@
 // Minimal app-shell service worker: stale-while-revalidate for same-origin
-// GET requests, and it deliberately never touches /api/*, ISS position,
-// crew census, and presets must always hit the network, never a stale cache.
+// GET requests. The live feeds are on other origins, so they always hit the
+// network. Other projects share this origin on GitHub Pages, so only caches
+// named umbra-* are ever cleaned up.
 //
 // Cache name bumped so returning visitors evict whatever the old
 // stale-while-revalidate-for-everything worker (v1) had cached, under that
@@ -8,8 +9,8 @@
 // content-hashed JS/CSS bundle filename that changes on every deploy, a
 // cached index.html kept pointing at old, still-cached bundle files. A
 // visitor could stay stuck on a build from several deploys ago indefinitely.
-const CACHE_NAME = 'umbra-v3';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE_NAME = 'umbra-v4';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -25,7 +26,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('umbra-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -35,7 +36,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (url.origin !== self.location.origin) return;
 
   // Navigations (the HTML shell) go network-first: it's the one resource
   // whose content decides which hashed bundle filenames get requested next,
@@ -50,7 +51,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/index.html'))),
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html'))),
     );
     return;
   }

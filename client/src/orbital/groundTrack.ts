@@ -7,7 +7,7 @@ export interface TrackPoint {
 }
 
 /**
- * Open Notify's iss-now.json has no documented SLA: samples can arrive with
+ * The live feed has no uptime guarantee: samples can arrive with
  * a duplicate timestamp (nothing new to compute from) or, after a network
  * hiccup, a large gap (during which the ISS moved far enough that a naive
  * distance/time division would read as a wildly implausible speed). Both

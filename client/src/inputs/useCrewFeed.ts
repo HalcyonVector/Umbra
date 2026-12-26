@@ -1,16 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AstrosFeedResponse, CrewMember } from '../types';
+import seed from '../data/seed.json';
+import type { CrewMember } from '../types';
+import { fetchCrew, parseCrew } from './feeds';
 
 const POLL_MS = 5 * 60_000; // who's in space changes on the order of days, not seconds
 
+// The list bundled at build time, shown until the live one answers. Dropped
+// once it is old enough that a crew may have changed since.
+const MAX_BUNDLED_AGE_MS = 7 * 24 * 60 * 60_000;
+const bundled = seed.crew && Date.now() - Date.parse(seed.crew.fetchedAt) < MAX_BUNDLED_AGE_MS ? parseCrew(seed.crew) : null;
+
 /**
- * Polls the server's crew census (GET /api/astros). Deliberately slow: the
+ * Polls the crew census. Deliberately slow: the
  * roster only changes when a crew launches or lands.
  */
 export function useCrewFeed(pollMs: number = POLL_MS) {
-  const [count, setCount] = useState<number | null>(null);
-  const [people, setPeople] = useState<CrewMember[]>([]);
-  const [expedition, setExpedition] = useState<number | null>(null);
+  const [count, setCount] = useState<number | null>(bundled?.count ?? null);
+  const [people, setPeople] = useState<CrewMember[]>(bundled?.people ?? []);
+  const [expedition, setExpedition] = useState<number | null>(bundled?.expedition ?? null);
   const [error, setError] = useState<string | null>(null);
   const cancelledRef = useRef(false);
 
@@ -19,9 +26,7 @@ export function useCrewFeed(pollMs: number = POLL_MS) {
 
     async function poll() {
       try {
-        const res = await fetch('/api/astros');
-        if (!res.ok) throw new Error(`astros API responded ${res.status}`);
-        const data: AstrosFeedResponse = await res.json();
+        const data = await fetchCrew();
         if (cancelledRef.current) return;
         setCount(data.count);
         setPeople(data.people);

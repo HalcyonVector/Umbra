@@ -1,21 +1,13 @@
-/** A single ISS position fix, as served by GET /api/iss (normalized from Open Notify's iss-now.json). */
+/** A single live ISS position fix. */
 export interface IssPosition {
   lat: number;
   lon: number;
   timestampMs: number;
-  /** Measured altitude in km, when the upstream feed reports it (wheretheiss.at does, Open Notify does not). */
+  /** Measured altitude in km, when the feed reports it. */
   altitudeKm?: number | null;
   /** Measured orbital velocity in km/h, when reported. */
   velocityKmh?: number | null;
-  /** 'daylight' | 'eclipsed' | 'visible', when reported. */
-  visibility?: string | null;
   source?: string;
-}
-
-export interface IssFeedResponse {
-  position: IssPosition;
-  fetchedAt: string;
-  cached: boolean;
 }
 
 export interface CrewMember {
@@ -26,13 +18,11 @@ export interface CrewMember {
   country?: string | null;
 }
 
-/** GET /api/astros, everyone currently in space, not just aboard the ISS; see the README's Honest Limitations section. */
-export interface AstrosFeedResponse {
+/** Everyone currently in space, not just aboard the ISS; see the README's Honest Limitations section. */
+export interface CrewRoster {
   count: number;
   expedition?: number | null;
   people: CrewMember[];
-  fetchedAt: string;
-  cached: boolean;
 }
 
 export type SolarState = 'day' | 'night' | 'twilight';

@@ -5,6 +5,8 @@ interface TopBarProps {
   consecutiveFailures: number;
   lastFixMs: number | null;
   source: string | null;
+  /** True when a position calculated from the published orbit is available to stand in for the live feed. */
+  calculated: boolean;
   onShowHelp: () => void;
 }
 
@@ -22,11 +24,6 @@ function formatLocalClock(nowMs: number): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-const SOURCE_LABEL: Record<string, string> = {
-  'wheretheiss.at': 'wheretheiss.at',
-  'open-notify': 'Open Notify',
-};
-
 function LogoMark() {
   return (
     <svg className="brand-mark" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
@@ -39,18 +36,18 @@ function LogoMark() {
 }
 
 /** Floating header: brand, live feed status, local and UTC clocks, and a help button that replays the intro. */
-export function TopBar({ nowMs, consecutiveFailures, lastFixMs, source, onShowHelp }: TopBarProps) {
+export function TopBar({ nowMs, consecutiveFailures, lastFixMs, source, calculated, onShowHelp }: TopBarProps) {
   const signalLost = consecutiveFailures > 1;
   const waiting = lastFixMs === null && !signalLost;
 
   let statusClass = 'status-pill status-pill--live';
-  let statusText = `Live${source ? ` via ${SOURCE_LABEL[source] ?? source}` : ''}`;
+  let statusText = `Live${source ? ` via ${source}` : ''}`;
   if (signalLost) {
     statusClass = 'status-pill status-pill--lost';
-    statusText = lastFixMs !== null ? `Signal lost, last fix ${formatRelativeTime(lastFixMs, nowMs)}` : 'Feed unreachable, retrying';
+    statusText = calculated ? 'Live feed down, position calculated' : lastFixMs !== null ? `Signal lost, last fix ${formatRelativeTime(lastFixMs, nowMs)}` : 'Feed unreachable, retrying';
   } else if (waiting) {
     statusClass = 'status-pill status-pill--waiting';
-    statusText = 'Acquiring signal';
+    statusText = calculated ? 'Calculated position, live feed connecting' : 'Acquiring signal';
   }
 
   return (
