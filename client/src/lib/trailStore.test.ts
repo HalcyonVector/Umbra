@@ -33,7 +33,10 @@ describe('trailStore', () => {
   it('ignores malformed stored data rather than throwing', () => {
     localStorage.setItem('umbra:trail', 'not json');
     expect(loadTrail()).toEqual([]);
-    localStorage.setItem('umbra:trail', JSON.stringify([{ lat: 'nope' }, { lat: 1, lon: 2, timeMs: 100 }]));
+    localStorage.setItem(
+      'umbra:trail',
+      JSON.stringify([{ lat: 'nope' }, { lat: 1, lon: 2, timeMs: 100 }]),
+    );
     expect(loadTrail(100)).toEqual([{ lat: 1, lon: 2, timeMs: 100 }]);
   });
 

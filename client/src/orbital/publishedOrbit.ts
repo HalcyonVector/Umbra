@@ -1,4 +1,11 @@
-import { twoline2satrec, propagate, gstime, eciToGeodetic, degreesLat, degreesLong } from 'satellite.js';
+import {
+  twoline2satrec,
+  propagate,
+  gstime,
+  eciToGeodetic,
+  degreesLat,
+  degreesLong,
+} from 'satellite.js';
 import { computeBearingDeg } from './groundTrack';
 import { deriveOrbitalElements, type OrbitalElements } from './groundTrackPropagator';
 

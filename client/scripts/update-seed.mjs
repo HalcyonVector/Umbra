@@ -16,20 +16,34 @@ async function fetchTle() {
     return { line1: t.line1, line2: t.line2 };
   } catch (err) {
     console.warn(`${err.message}, trying CelesTrak`);
-    const text = await (await get('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE')).text();
+    const text = await (
+      await get('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE')
+    ).text();
     const [, line1, line2] = text.split(/\r?\n/).map((l) => l.trim());
     return { line1, line2 };
   }
 }
 
 async function fetchCrew() {
-  const c = await (await get('https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json')).json();
+  const c = await (
+    await get(
+      'https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json',
+    )
+  ).json();
   if (!Array.isArray(c.people)) throw new Error('crew feed returned no roster');
   return {
     fetchedAt: new Date().toISOString(),
     number: c.number,
     iss_expedition: c.iss_expedition,
-    people: c.people.map(({ name, spacecraft, craft, iss, agency, position, country }) => ({ name, spacecraft, craft, iss, agency, position, country })),
+    people: c.people.map(({ name, spacecraft, craft, iss, agency, position, country }) => ({
+      name,
+      spacecraft,
+      craft,
+      iss,
+      agency,
+      position,
+      country,
+    })),
   };
 }
 
@@ -37,7 +51,12 @@ async function fetchCrew() {
 // app checks their age itself and ignores them once they are too old.
 const seed = JSON.parse(await readFile(OUT, 'utf8').catch(() => '{"tle":null,"crew":null}'));
 const [tle, crew] = await Promise.allSettled([fetchTle(), fetchCrew()]);
-if (tle.status === 'fulfilled' && /^1 25544/.test(tle.value.line1) && /^2 25544/.test(tle.value.line2)) seed.tle = tle.value;
+if (
+  tle.status === 'fulfilled' &&
+  /^1 25544/.test(tle.value.line1) &&
+  /^2 25544/.test(tle.value.line2)
+)
+  seed.tle = tle.value;
 else console.warn('Keeping the previous orbit:', tle.reason?.message ?? 'malformed TLE');
 if (crew.status === 'fulfilled') seed.crew = crew.value;
 else console.warn('Keeping the previous crew list:', crew.reason.message);

@@ -1,6 +1,12 @@
 import { propagateSubSatellitePoint, type OrbitalElements } from './groundTrackPropagator';
 import { isDaylight, solarElevationDeg } from './solarTerminator';
-import { evaluateVisibility, isSatelliteSunlit, satelliteAzimuthDeg, satelliteElevationDeg, type VisibilityOptions } from './visibility';
+import {
+  evaluateVisibility,
+  isSatelliteSunlit,
+  satelliteAzimuthDeg,
+  satelliteElevationDeg,
+  type VisibilityOptions,
+} from './visibility';
 import { destinationPoint } from './greatCircle';
 
 export interface CrossingPrediction {
@@ -50,7 +56,12 @@ export function predictTerminatorCrossings(
         else hi = mid;
       }
       const crossPos = propagateSubSatellitePoint(elements, fromMs + hi);
-      crossings.push({ atMs: fromMs + hi, direction: day ? 'sunrise' : 'sunset', lat: crossPos.lat, lon: crossPos.lon });
+      crossings.push({
+        atMs: fromMs + hi,
+        direction: day ? 'sunrise' : 'sunset',
+        lat: crossPos.lat,
+        lon: crossPos.lon,
+      });
     }
 
     prevT = t;
@@ -99,7 +110,10 @@ const NOTABLE_DURATION_MS = 4 * 60_000;
  * spotters, either one being enough on its own.
  */
 export function isNotablePass(pass: PassPrediction): boolean {
-  return pass.peakElevationDeg >= NOTABLE_PEAK_ELEVATION_DEG || pass.endMs - pass.startMs >= NOTABLE_DURATION_MS;
+  return (
+    pass.peakElevationDeg >= NOTABLE_PEAK_ELEVATION_DEG ||
+    pass.endMs - pass.startMs >= NOTABLE_DURATION_MS
+  );
 }
 
 function finalizePass(open: OpenPass, endMs: number): PassPrediction {
@@ -138,7 +152,15 @@ export function predictVisiblePasses(
   for (let t = 0; t <= windowMs; t += stepMs) {
     const atMs = fromMs + t;
     const pos = propagateSubSatellitePoint(elements, atMs);
-    const result = evaluateVisibility(observerLat, observerLon, pos.lat, pos.lon, altitudeKm, new Date(atMs), options);
+    const result = evaluateVisibility(
+      observerLat,
+      observerLon,
+      pos.lat,
+      pos.lon,
+      altitudeKm,
+      new Date(atMs),
+      options,
+    );
 
     if (result.visible) {
       const azimuthDeg = satelliteAzimuthDeg(observerLat, observerLon, pos.lat, pos.lon);
@@ -237,7 +259,12 @@ const GOLDEN_WINDOW_MIN_ELEVATION_DEG = 10;
  * itself is currently in Earth's shadow) rather than forcing a pick, an
  * honest "no exceptional window right now," not a fabricated one.
  */
-export function findBestViewingSpotNow(subLat: number, subLon: number, altitudeKm: number, date: Date): GoldenWindowSpot | null {
+export function findBestViewingSpotNow(
+  subLat: number,
+  subLon: number,
+  altitudeKm: number,
+  date: Date,
+): GoldenWindowSpot | null {
   if (!isSatelliteSunlit(subLat, subLon, altitudeKm, date)) return null;
 
   let best: GoldenWindowSpot | null = null;
@@ -247,11 +274,22 @@ export function findBestViewingSpotNow(subLat: number, subLon: number, altitudeK
     const sunElevation = solarElevationDeg(candidate.lat, candidate.lon, date);
     if (sunElevation > -GOLDEN_WINDOW_DARKNESS_THRESHOLD_DEG) continue;
 
-    const satElevation = satelliteElevationDeg(candidate.lat, candidate.lon, subLat, subLon, altitudeKm);
+    const satElevation = satelliteElevationDeg(
+      candidate.lat,
+      candidate.lon,
+      subLat,
+      subLon,
+      altitudeKm,
+    );
     if (satElevation < GOLDEN_WINDOW_MIN_ELEVATION_DEG) continue;
 
     if (!best || sunElevation < best.solarElevationDeg) {
-      best = { lat: candidate.lat, lon: candidate.lon, solarElevationDeg: sunElevation, satelliteElevationDeg: satElevation };
+      best = {
+        lat: candidate.lat,
+        lon: candidate.lon,
+        solarElevationDeg: sunElevation,
+        satelliteElevationDeg: satElevation,
+      };
     }
   }
   return best;

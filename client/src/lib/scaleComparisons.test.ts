@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { speedAsJetMultiple, altitudeAsEverestMultiple, COMMERCIAL_JET_SPEED_KMH, EVEREST_HEIGHT_KM } from './scaleComparisons';
+import {
+  speedAsJetMultiple,
+  altitudeAsEverestMultiple,
+  COMMERCIAL_JET_SPEED_KMH,
+  EVEREST_HEIGHT_KM,
+} from './scaleComparisons';
 
 describe('speedAsJetMultiple', () => {
   it('reproduces the real-world ballpark for the ISS (~7.66 km/s, roughly 30x a jet)', () => {
@@ -24,7 +29,7 @@ describe('altitudeAsEverestMultiple', () => {
     expect(multiple).toBeLessThan(48);
   });
 
-  it('is exactly 1 at Everest\'s own height', () => {
+  it("is exactly 1 at Everest's own height", () => {
     expect(altitudeAsEverestMultiple(EVEREST_HEIGHT_KM)).toBeCloseTo(1, 6);
   });
 });

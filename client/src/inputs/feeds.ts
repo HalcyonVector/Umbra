@@ -5,7 +5,8 @@ import type { Tle } from '../orbital/publishedOrbit';
 // reads them itself and needs no server in between.
 const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
 const TLE_URL = `${ISS_URL}/tles`;
-const CREW_URL = 'https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json';
+const CREW_URL =
+  'https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json';
 
 async function getJson(url: string, timeoutMs: number): Promise<any> {
   const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
@@ -50,7 +51,11 @@ export function parseCrew(data: any): CrewRoster | null {
     role: text(p?.position),
     country: text(p?.country),
   }));
-  return { count: finite(data.number) ?? people.length, expedition: finite(data.iss_expedition), people };
+  return {
+    count: finite(data.number) ?? people.length,
+    expedition: finite(data.iss_expedition),
+    people,
+  };
 }
 
 export async function fetchCrew(): Promise<CrewRoster> {

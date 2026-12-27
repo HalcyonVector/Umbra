@@ -53,7 +53,8 @@ export function solarElevationDeg(lat: number, lon: number, date: Date): number 
   const phi = toRadians(lat);
   const decl = toRadians(sub.lat);
   const hourAngle = toRadians(normalizeDeg180(lon - sub.lon));
-  const sinElevation = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(hourAngle);
+  const sinElevation =
+    Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(hourAngle);
   return (Math.asin(Math.max(-1, Math.min(1, sinElevation))) * 180) / Math.PI;
 }
 
@@ -89,7 +90,12 @@ export function terminatorLatitudeDeg(lon: number, date: Date): number {
  * at least `bandDeg` away from zero in either direction. Used to shade the
  * map's twilight band a little wider than a hard binary day/night line.
  */
-export function terminatorProximity(lat: number, lon: number, date: Date, bandDeg: number = DEFAULT_TERMINATOR_BAND_DEG): number {
+export function terminatorProximity(
+  lat: number,
+  lon: number,
+  date: Date,
+  bandDeg: number = DEFAULT_TERMINATOR_BAND_DEG,
+): number {
   const elevation = Math.abs(solarElevationDeg(lat, lon, date));
   return Math.max(0, Math.min(1, 1 - elevation / bandDeg));
 }

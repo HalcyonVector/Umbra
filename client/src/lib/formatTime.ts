@@ -18,7 +18,8 @@ export function formatDurationShort(deltaMs: number): string {
   if (totalSeconds < 60) return `${totalSeconds}s`;
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  if (minutes < 60) return seconds > 0 ? `${minutes}m ${String(seconds).padStart(2, '0')}s` : `${minutes}m`;
+  if (minutes < 60)
+    return seconds > 0 ? `${minutes}m ${String(seconds).padStart(2, '0')}s` : `${minutes}m`;
   const hours = Math.floor(minutes / 60);
   const remMinutes = minutes % 60;
   if (hours < 24) return `${hours}h ${String(remMinutes).padStart(2, '0')}m`;
@@ -37,7 +38,11 @@ export function formatDayLabel(timeMs: number, nowMs: number = Date.now()): stri
   const dayDiff = Math.round((startOfDay(timeMs) - startOfDay(nowMs)) / 86_400_000);
   if (dayDiff === 0) return 'Today';
   if (dayDiff === 1) return 'Tomorrow';
-  return new Date(timeMs).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  return new Date(timeMs).toLocaleDateString([], {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 /** A local clock time like "19:42" (or "7:42 PM", per the browser's locale). */

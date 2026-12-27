@@ -37,8 +37,10 @@ export class ErrorBoundary extends Component<Props, State> {
           <p className="error-fallback-body">
             Umbra hit an unexpected error. Refreshing usually fixes it.
           </p>
-          <pre className="error-fallback-detail">{this.state.message}
-{this.state.stack}</pre>
+          <pre className="error-fallback-detail">
+            {this.state.message}
+            {this.state.stack}
+          </pre>
           <button onClick={() => window.location.reload()}>Refresh</button>
         </div>
       );

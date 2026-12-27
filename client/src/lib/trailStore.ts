@@ -7,7 +7,14 @@ const MAX_TRAIL_AGE_MS = 24 * 60 * 60_000;
 function isTrackPoint(value: unknown): value is TrackPoint {
   if (!value || typeof value !== 'object') return false;
   const p = value as Record<string, unknown>;
-  return typeof p.lat === 'number' && Number.isFinite(p.lat) && typeof p.lon === 'number' && Number.isFinite(p.lon) && typeof p.timeMs === 'number' && Number.isFinite(p.timeMs);
+  return (
+    typeof p.lat === 'number' &&
+    Number.isFinite(p.lat) &&
+    typeof p.lon === 'number' &&
+    Number.isFinite(p.lon) &&
+    typeof p.timeMs === 'number' &&
+    Number.isFinite(p.timeMs)
+  );
 }
 
 /**
@@ -32,7 +39,8 @@ export function loadTrail(nowMs: number = Date.now()): TrackPoint[] {
 
 export function saveTrail(points: TrackPoint[]): void {
   try {
-    const capped = points.length > MAX_TRAIL_POINTS ? points.slice(points.length - MAX_TRAIL_POINTS) : points;
+    const capped =
+      points.length > MAX_TRAIL_POINTS ? points.slice(points.length - MAX_TRAIL_POINTS) : points;
     localStorage.setItem(TRAIL_KEY, JSON.stringify(capped));
   } catch {
     // quota exceeded or storage disabled, the weave just stops growing across reloads, not fatal

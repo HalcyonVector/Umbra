@@ -8,7 +8,10 @@ const POLL_MS = 5 * 60_000; // who's in space changes on the order of days, not 
 // The list bundled at build time, shown until the live one answers. Dropped
 // once it is old enough that a crew may have changed since.
 const MAX_BUNDLED_AGE_MS = 7 * 24 * 60 * 60_000;
-const bundled = seed.crew && Date.now() - Date.parse(seed.crew.fetchedAt) < MAX_BUNDLED_AGE_MS ? parseCrew(seed.crew) : null;
+const bundled =
+  seed.crew && Date.now() - Date.parse(seed.crew.fetchedAt) < MAX_BUNDLED_AGE_MS
+    ? parseCrew(seed.crew)
+    : null;
 
 /**
  * Polls the crew census. Deliberately slow: the
@@ -33,7 +36,8 @@ export function useCrewFeed(pollMs: number = POLL_MS) {
         setExpedition(data.expedition ?? null);
         setError(null);
       } catch (err) {
-        if (!cancelledRef.current) setError(err instanceof Error ? err.message : 'astros feed fetch failed');
+        if (!cancelledRef.current)
+          setError(err instanceof Error ? err.message : 'astros feed fetch failed');
       }
     }
 

@@ -77,6 +77,11 @@ export function orbitalPhase(atMs: number, periodMinutes: number = ISS_MEAN_PERI
  * a fresh live fix) by requiring the previous reading to have been near the
  * end of the cycle, not just numerically greater than the new one.
  */
-export function didOrbitWrap(prevPhase: number, currPhase: number, nearEndThreshold: number = 0.9, nearStartThreshold: number = 0.1): boolean {
+export function didOrbitWrap(
+  prevPhase: number,
+  currPhase: number,
+  nearEndThreshold: number = 0.9,
+  nearStartThreshold: number = 0.1,
+): boolean {
   return prevPhase >= nearEndThreshold && currPhase <= nearStartThreshold;
 }

@@ -43,4 +43,3 @@ export interface OrbitalTelemetry {
   crewCount: number;
   orbitalPhase: number; // 0..1, progress through the current ~92.68-minute orbit
 }
-

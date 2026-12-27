@@ -23,7 +23,10 @@ export function createApp() {
   // In production, serve the built client (npm run build) as static assets.
   // Vite emits content-hashed filenames under /assets, so those can be
   // cached forever; everything else (index.html, sw.js) must revalidate.
-  app.use('/assets', express.static(path.join(CLIENT_DIST, 'assets'), { maxAge: '1y', immutable: true }));
+  app.use(
+    '/assets',
+    express.static(path.join(CLIENT_DIST, 'assets'), { maxAge: '1y', immutable: true }),
+  );
   app.use(express.static(CLIENT_DIST, { maxAge: 0 }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next();

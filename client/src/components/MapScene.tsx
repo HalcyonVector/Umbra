@@ -8,8 +8,10 @@ import type { LatLonLike } from '../map/projection';
 // API key (CARTO's dark tiles started requiring one for non-localhost
 // sites). Place names come as a separate transparent layer drawn above the
 // night shading so they stay readable on the dark side.
-const BASE_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const LABEL_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+const BASE_TILE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const LABEL_TILE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
 const TILE_ATTRIBUTION =
   'Basemap &copy; <a href="https://www.esri.com" target="_blank" rel="noreferrer">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
 const TILE_MAX_NATIVE_ZOOM = 16;
@@ -95,7 +97,9 @@ function buildFadingSegments(unwrapped: [number, number][], count: number): Trai
     const slice = unwrapped.slice(start, end);
     if (slice.length < 2) continue;
     const ageFraction = (start + end) / 2 / (n - 1); // 0 = oldest point, 1 = newest
-    const opacity = OBSERVED_TRAIL_MIN_OPACITY + ageFraction * (OBSERVED_TRAIL_MAX_OPACITY - OBSERVED_TRAIL_MIN_OPACITY);
+    const opacity =
+      OBSERVED_TRAIL_MIN_OPACITY +
+      ageFraction * (OBSERVED_TRAIL_MAX_OPACITY - OBSERVED_TRAIL_MIN_OPACITY);
     segments.push({ latlngs: slice, opacity });
   }
   return segments;
@@ -124,7 +128,10 @@ function buildNightPolygon(nowMs: number): [number, number][] {
   const curve: [number, number][] = [];
   for (let i = 0; i <= samples; i++) {
     const lon = -halfSpan + (i / samples) * 2 * halfSpan;
-    const lat = Math.max(-POLAR_EDGE_LAT, Math.min(POLAR_EDGE_LAT, terminatorLatitudeDeg(lon, date)));
+    const lat = Math.max(
+      -POLAR_EDGE_LAT,
+      Math.min(POLAR_EDGE_LAT, terminatorLatitudeDeg(lon, date)),
+    );
     curve.push([lat, lon]);
   }
   return [[edgeLat, -halfSpan], ...curve, [edgeLat, halfSpan]];
@@ -184,8 +191,15 @@ const OBSERVER_ICON = L.divIcon({
  * seamlessly around the antimeridian.
  */
 export function MapScene({
-  position, observedTrail, predictedTrail, observer, nowMs,
-  follow, onFollowChange, pickMode, onPick,
+  position,
+  observedTrail,
+  predictedTrail,
+  observer,
+  nowMs,
+  follow,
+  onFollowChange,
+  pickMode,
+  onPick,
 }: MapSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -232,17 +246,28 @@ export function MapScene({
     });
     map.on('click', (e: L.LeafletMouseEvent) => {
       if (!pickModeRef.current) return;
-      onPickRef.current({ lat: Math.max(-85, Math.min(85, e.latlng.lat)), lon: normalizeLon(e.latlng.lng) });
+      onPickRef.current({
+        lat: Math.max(-85, Math.min(85, e.latlng.lat)),
+        lon: normalizeLon(e.latlng.lng),
+      });
     });
 
-    L.tileLayer(BASE_TILE_URL, { attribution: TILE_ATTRIBUTION, maxNativeZoom: TILE_MAX_NATIVE_ZOOM, maxZoom: 18 }).addTo(map);
+    L.tileLayer(BASE_TILE_URL, {
+      attribution: TILE_ATTRIBUTION,
+      maxNativeZoom: TILE_MAX_NATIVE_ZOOM,
+      maxZoom: 18,
+    }).addTo(map);
 
     // Labels sit in their own pane above the overlay pane (night shading,
     // trails) but below markers, and never intercept clicks.
     const labelPane = map.createPane('labels');
     labelPane.style.zIndex = '450';
     labelPane.style.pointerEvents = 'none';
-    L.tileLayer(LABEL_TILE_URL, { pane: 'labels', maxNativeZoom: TILE_MAX_NATIVE_ZOOM, maxZoom: 18 }).addTo(map);
+    L.tileLayer(LABEL_TILE_URL, {
+      pane: 'labels',
+      maxNativeZoom: TILE_MAX_NATIVE_ZOOM,
+      maxZoom: 18,
+    }).addTo(map);
 
     mapRef.current = map;
 
@@ -298,7 +323,11 @@ export function MapScene({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !follow || !rawPositionRef.current) return;
-    map.setView(shiftLatLng(rawPositionRef.current, map.getCenter().lng), Math.max(map.getZoom(), 3), { animate: true });
+    map.setView(
+      shiftLatLng(rawPositionRef.current, map.getCenter().lng),
+      Math.max(map.getZoom(), 3),
+      { animate: true },
+    );
   }, [follow]);
 
   useEffect(() => {
@@ -312,7 +341,12 @@ export function MapScene({
     segments.forEach((seg, i) => {
       const latlngs = shiftLatLngs(seg.latlngs, referenceLon);
       if (!lines[i]) {
-        lines[i] = L.polyline(latlngs, { color: OBSERVED_TRAIL_COLOR, weight: 2.2, opacity: seg.opacity, interactive: false }).addTo(map);
+        lines[i] = L.polyline(latlngs, {
+          color: OBSERVED_TRAIL_COLOR,
+          weight: 2.2,
+          opacity: seg.opacity,
+          interactive: false,
+        }).addTo(map);
       } else {
         lines[i].setLatLngs(latlngs);
         lines[i].setStyle({ opacity: seg.opacity });
@@ -332,7 +366,14 @@ export function MapScene({
     rawPredictedRef.current = raw;
     const latlngs = shiftLatLngs(raw, map.getCenter().lng);
     if (!predictedLineRef.current) {
-      predictedLineRef.current = L.polyline(latlngs, { color: PREDICTED_TRAIL_COLOR, weight: 2.2, dashArray: '2 7', lineCap: 'round', opacity: 0.95, interactive: false }).addTo(map);
+      predictedLineRef.current = L.polyline(latlngs, {
+        color: PREDICTED_TRAIL_COLOR,
+        weight: 2.2,
+        dashArray: '2 7',
+        lineCap: 'round',
+        opacity: 0.95,
+        interactive: false,
+      }).addTo(map);
     } else {
       predictedLineRef.current.setLatLngs(latlngs);
     }
@@ -345,7 +386,11 @@ export function MapScene({
     rawObserverRef.current = raw;
     const latlng = shiftLatLng(raw, map.getCenter().lng);
     if (!observerMarkerRef.current) {
-      observerMarkerRef.current = L.marker(latlng, { icon: OBSERVER_ICON, interactive: false, keyboard: false }).addTo(map);
+      observerMarkerRef.current = L.marker(latlng, {
+        icon: OBSERVER_ICON,
+        interactive: false,
+        keyboard: false,
+      }).addTo(map);
     } else {
       observerMarkerRef.current.setLatLng(latlng);
     }
@@ -361,7 +406,13 @@ export function MapScene({
     rawNightRef.current = raw;
     const latlngs = shiftNightPolygon(raw, map.getCenter().lng);
     if (!nightLayerRef.current) {
-      nightLayerRef.current = L.polygon(latlngs, { color: 'transparent', weight: 0, fillColor: NIGHT_FILL, fillOpacity: 0.42, interactive: false }).addTo(map);
+      nightLayerRef.current = L.polygon(latlngs, {
+        color: 'transparent',
+        weight: 0,
+        fillColor: NIGHT_FILL,
+        fillOpacity: 0.42,
+        interactive: false,
+      }).addTo(map);
     } else {
       nightLayerRef.current.setLatLngs(latlngs);
     }
@@ -380,25 +431,57 @@ export function MapScene({
       />
 
       <div className="map-controls" role="group" aria-label="Map controls">
-        <button type="button" className={`map-btn map-btn--follow${follow ? ' is-on' : ''}`} onClick={() => onFollowChange(!follow)} aria-pressed={follow} title={follow ? 'Following the ISS' : 'Follow the ISS'}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+        <button
+          type="button"
+          className={`map-btn map-btn--follow${follow ? ' is-on' : ''}`}
+          onClick={() => onFollowChange(!follow)}
+          aria-pressed={follow}
+          title={follow ? 'Following the ISS' : 'Follow the ISS'}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <circle cx="8" cy="8" r="2.4" />
             <path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2" />
           </svg>
           <span>{follow ? 'Following' : 'Follow ISS'}</span>
         </button>
         <div className="map-zoom">
-          <button type="button" className="map-btn" onClick={() => zoom(1)} aria-label="Zoom in">+</button>
-          <button type="button" className="map-btn" onClick={() => zoom(-1)} aria-label="Zoom out">−</button>
+          <button type="button" className="map-btn" onClick={() => zoom(1)} aria-label="Zoom in">
+            +
+          </button>
+          <button type="button" className="map-btn" onClick={() => zoom(-1)} aria-label="Zoom out">
+            −
+          </button>
         </div>
       </div>
 
-      {pickMode && <div className="pick-hint" role="status">Click anywhere on the map to set your viewing spot</div>}
+      {pickMode && (
+        <div className="pick-hint" role="status">
+          Click anywhere on the map to set your viewing spot
+        </div>
+      )}
 
       <ul className="map-legend" aria-label="Map legend">
-        <li><i className="lg-line lg-line--past" />Past track</li>
-        <li><i className="lg-line lg-line--future" />Next 3 hours</li>
-        <li><i className="lg-swatch" />Night side</li>
+        <li>
+          <i className="lg-line lg-line--past" />
+          Past track
+        </li>
+        <li>
+          <i className="lg-line lg-line--future" />
+          Next 3 hours
+        </li>
+        <li>
+          <i className="lg-swatch" />
+          Night side
+        </li>
       </ul>
     </div>
   );

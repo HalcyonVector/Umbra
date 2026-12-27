@@ -17,7 +17,12 @@ export function normalizeDeg180(deg: number): number {
 }
 
 /** Great-circle distance between two lon/lat points, in km (haversine). */
-export function haversineDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+export function haversineDistanceKm(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+): number {
   const dLat = toRadians(lat2 - lat1);
   const dLon = toRadians(lon2 - lon1);
   const a =
@@ -48,13 +53,19 @@ export interface LatLon {
  * the ISS ground track forward in time (predictive terminator crossing) and
  * to sample the terminator great circle itself for rendering.
  */
-export function destinationPoint(lat: number, lon: number, bearingDeg: number, distanceKm: number): LatLon {
+export function destinationPoint(
+  lat: number,
+  lon: number,
+  bearingDeg: number,
+  distanceKm: number,
+): LatLon {
   const delta = distanceKm / EARTH_RADIUS_KM;
   const theta = toRadians(bearingDeg);
   const phi1 = toRadians(lat);
   const lambda1 = toRadians(lon);
 
-  const sinPhi2 = Math.sin(phi1) * Math.cos(delta) + Math.cos(phi1) * Math.sin(delta) * Math.cos(theta);
+  const sinPhi2 =
+    Math.sin(phi1) * Math.cos(delta) + Math.cos(phi1) * Math.sin(delta) * Math.cos(theta);
   const phi2 = Math.asin(Math.max(-1, Math.min(1, sinPhi2)));
   const y = Math.sin(theta) * Math.sin(delta) * Math.cos(phi1);
   const x = Math.cos(delta) - Math.sin(phi1) * Math.sin(phi2);

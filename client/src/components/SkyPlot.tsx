@@ -19,7 +19,10 @@ export function SkyPlot({ pass }: SkyPlotProps) {
   const track = pass?.track ?? [];
   const rise = track[0] ?? null;
   const set = track.length > 0 ? track[track.length - 1] : null;
-  const peak = track.length > 0 ? track.reduce((best, p) => (p.elevationDeg > best.elevationDeg ? p : best), track[0]) : null;
+  const peak =
+    track.length > 0
+      ? track.reduce((best, p) => (p.elevationDeg > best.elevationDeg ? p : best), track[0])
+      : null;
 
   const project = (az: number, el: number) => projectSkyPlot(az, el, OUTER_RADIUS, CENTER, CENTER);
   const trackPath = track
@@ -38,7 +41,15 @@ export function SkyPlot({ pass }: SkyPlotProps) {
 
   return (
     <figure className="skyplot">
-      <svg viewBox="0 0 220 220" role="img" aria-label={pass && rise && set ? `Sky chart: rises in the ${compassLabel(rise.azimuthDeg)}, sets in the ${compassLabel(set.azimuthDeg)}` : 'Sky chart, no pass to show yet'}>
+      <svg
+        viewBox="0 0 220 220"
+        role="img"
+        aria-label={
+          pass && rise && set
+            ? `Sky chart: rises in the ${compassLabel(rise.azimuthDeg)}, sets in the ${compassLabel(set.azimuthDeg)}`
+            : 'Sky chart, no pass to show yet'
+        }
+      >
         <defs>
           <radialGradient id="sky-bg" cx="50%" cy="50%" r="50%">
             <stop offset="0" stopColor="#14203a" />
@@ -50,11 +61,26 @@ export function SkyPlot({ pass }: SkyPlotProps) {
             <stop offset="1" stopColor="#5eead4" stopOpacity="0.35" />
           </linearGradient>
         </defs>
-        <circle cx={CENTER} cy={CENTER} r={OUTER_RADIUS} fill="url(#sky-bg)" stroke="rgba(255,255,255,0.14)" />
+        <circle
+          cx={CENTER}
+          cy={CENTER}
+          r={OUTER_RADIUS}
+          fill="url(#sky-bg)"
+          stroke="rgba(255,255,255,0.14)"
+        />
         {rings.slice(1).map(({ el, r }) => (
           <g key={el}>
-            <circle cx={CENTER} cy={CENTER} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeDasharray="2 3" />
-            <text x={CENTER + 3} y={CENTER - r - 2} className="skyplot-ring-label">{el}°</text>
+            <circle
+              cx={CENTER}
+              cy={CENTER}
+              r={r}
+              fill="none"
+              stroke="rgba(255,255,255,0.08)"
+              strokeDasharray="2 3"
+            />
+            <text x={CENTER + 3} y={CENTER - r - 2} className="skyplot-ring-label">
+              {el}°
+            </text>
           </g>
         ))}
         {ticks.map((az) => {
@@ -63,21 +89,57 @@ export function SkyPlot({ pass }: SkyPlotProps) {
           return (
             <line
               key={az}
-              x1={CENTER + Math.cos(a) * inner} y1={CENTER + Math.sin(a) * inner}
-              x2={CENTER + Math.cos(a) * OUTER_RADIUS} y2={CENTER + Math.sin(a) * OUTER_RADIUS}
+              x1={CENTER + Math.cos(a) * inner}
+              y1={CENTER + Math.sin(a) * inner}
+              x2={CENTER + Math.cos(a) * OUTER_RADIUS}
+              y2={CENTER + Math.sin(a) * OUTER_RADIUS}
               stroke="rgba(255,255,255,0.25)"
             />
           );
         })}
-        <text x={CENTER} y={12} textAnchor="middle" className="skyplot-compass">N</text>
-        <text x={CENTER} y={216} textAnchor="middle" className="skyplot-compass">S</text>
-        <text x={8} y={CENTER + 4} textAnchor="middle" className="skyplot-compass">W</text>
-        <text x={212} y={CENTER + 4} textAnchor="middle" className="skyplot-compass">E</text>
+        <text x={CENTER} y={12} textAnchor="middle" className="skyplot-compass">
+          N
+        </text>
+        <text x={CENTER} y={216} textAnchor="middle" className="skyplot-compass">
+          S
+        </text>
+        <text x={8} y={CENTER + 4} textAnchor="middle" className="skyplot-compass">
+          W
+        </text>
+        <text x={212} y={CENTER + 4} textAnchor="middle" className="skyplot-compass">
+          E
+        </text>
         <circle cx={CENTER} cy={CENTER} r={1.6} fill="rgba(255,255,255,0.35)" />
 
-        {trackPath && <path d={trackPath} fill="none" stroke="url(#sky-track)" strokeWidth={2.4} strokeLinecap="round" />}
-        {risePoint && <circle cx={risePoint.x} cy={risePoint.y} r={3.4} fill="#0a0f1c" stroke="#5eead4" strokeWidth={1.6} />}
-        {setPoint && <circle cx={setPoint.x} cy={setPoint.y} r={3.4} fill="#0a0f1c" stroke="#94a3b8" strokeWidth={1.6} />}
+        {trackPath && (
+          <path
+            d={trackPath}
+            fill="none"
+            stroke="url(#sky-track)"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+          />
+        )}
+        {risePoint && (
+          <circle
+            cx={risePoint.x}
+            cy={risePoint.y}
+            r={3.4}
+            fill="#0a0f1c"
+            stroke="#5eead4"
+            strokeWidth={1.6}
+          />
+        )}
+        {setPoint && (
+          <circle
+            cx={setPoint.x}
+            cy={setPoint.y}
+            r={3.4}
+            fill="#0a0f1c"
+            stroke="#94a3b8"
+            strokeWidth={1.6}
+          />
+        )}
         {peakPoint && (
           <>
             <circle cx={peakPoint.x} cy={peakPoint.y} r={9} fill="#5eead4" opacity={0.18} />
@@ -88,9 +150,18 @@ export function SkyPlot({ pass }: SkyPlotProps) {
       <figcaption className="skyplot-legend">
         {pass && rise && peak && set ? (
           <>
-            <span><i className="lg lg--rise" />Rises {compassLabel(rise.azimuthDeg)}</span>
-            <span><i className="lg lg--peak" />Peak {Math.round(peak.elevationDeg)}° {compassLabel(peak.azimuthDeg)}</span>
-            <span><i className="lg lg--set" />Sets {compassLabel(set.azimuthDeg)}</span>
+            <span>
+              <i className="lg lg--rise" />
+              Rises {compassLabel(rise.azimuthDeg)}
+            </span>
+            <span>
+              <i className="lg lg--peak" />
+              Peak {Math.round(peak.elevationDeg)}° {compassLabel(peak.azimuthDeg)}
+            </span>
+            <span>
+              <i className="lg lg--set" />
+              Sets {compassLabel(set.azimuthDeg)}
+            </span>
           </>
         ) : (
           <span>The path across your sky appears here once a pass is predicted.</span>

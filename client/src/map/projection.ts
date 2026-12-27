@@ -16,7 +16,13 @@ export interface LatLonLike {
  * (N/E/S/W) map to up/right/down/left, matching how a sky-plot is read
  * facing outward from the center of the circle.
  */
-export function projectSkyPlot(azimuthDeg: number, elevationDeg: number, radius: number, centerX = 0, centerY = 0): ProjectedPoint {
+export function projectSkyPlot(
+  azimuthDeg: number,
+  elevationDeg: number,
+  radius: number,
+  centerX = 0,
+  centerY = 0,
+): ProjectedPoint {
   const clampedElevation = Math.max(0, Math.min(90, elevationDeg));
   const r = radius * (1 - clampedElevation / 90);
   const azRad = (azimuthDeg * Math.PI) / 180;

@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { haversineDistanceKm, initialBearingDeg, destinationPoint, normalizeDeg180, EARTH_RADIUS_KM } from './greatCircle';
+import {
+  haversineDistanceKm,
+  initialBearingDeg,
+  destinationPoint,
+  normalizeDeg180,
+  EARTH_RADIUS_KM,
+} from './greatCircle';
 
 describe('haversineDistanceKm', () => {
   it('is zero for identical points', () => {

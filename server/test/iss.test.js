@@ -26,7 +26,15 @@ function mockPrimaryResponse(lat = 12.3, lon = 45.6, timestamp = 1750000500) {
   return {
     ok: true,
     status: 200,
-    json: async () => ({ latitude: lat, longitude: lon, timestamp, name: 'iss', altitude: 418.2, velocity: 27580.1, visibility: 'daylight' }),
+    json: async () => ({
+      latitude: lat,
+      longitude: lon,
+      timestamp,
+      name: 'iss',
+      altitude: 418.2,
+      velocity: 27580.1,
+      visibility: 'daylight',
+    }),
   };
 }
 
@@ -36,15 +44,23 @@ describe('GET /api/iss', () => {
   });
 
   it('normalizes wheretheiss.at into a position with real altitude and velocity', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => mockPrimaryResponse()));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => mockPrimaryResponse()),
+    );
     const app = await freshApp();
 
     const res = await request(app).get('/api/iss');
     expect(res.status).toBe(200);
     expect(res.body.cached).toBe(false);
     expect(res.body.position).toEqual({
-      lat: 12.3, lon: 45.6, timestampMs: 1750000500000,
-      altitudeKm: 418.2, velocityKmh: 27580.1, visibility: 'daylight', source: 'wheretheiss.at',
+      lat: 12.3,
+      lon: 45.6,
+      timestampMs: 1750000500000,
+      altitudeKm: 418.2,
+      velocityKmh: 27580.1,
+      visibility: 'daylight',
+      source: 'wheretheiss.at',
     });
   });
 
@@ -61,16 +77,24 @@ describe('GET /api/iss', () => {
     const res = await request(app).get('/api/iss');
     expect(res.status).toBe(200);
     expect(res.body.position).toEqual({
-      lat: 35.6895, lon: 139.6917, timestampMs: 1750000000000,
-      altitudeKm: null, velocityKmh: null, visibility: null, source: 'open-notify',
+      lat: 35.6895,
+      lon: 139.6917,
+      timestampMs: 1750000000000,
+      altitudeKm: null,
+      velocityKmh: null,
+      visibility: null,
+      source: 'open-notify',
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('returns 502 when both feeds are unreachable', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => {
-      throw new Error('network down');
-    }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('network down');
+      }),
+    );
     const app = await freshApp();
 
     const res = await request(app).get('/api/iss');
@@ -92,7 +116,10 @@ describe('GET /api/iss', () => {
   });
 
   it('returns 502 when both upstream feeds respond with errors', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500 })),
+    );
     const app = await freshApp();
 
     const res = await request(app).get('/api/iss');
@@ -101,11 +128,18 @@ describe('GET /api/iss', () => {
   });
 
   it('returns 502 (rather than crashing) when every feed returns a malformed position', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      json: async () => ({ latitude: 'nope', timestamp: 1750000000, iss_position: { latitude: 'not-a-number', longitude: '10' } }),
-    })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          latitude: 'nope',
+          timestamp: 1750000000,
+          iss_position: { latitude: 'not-a-number', longitude: '10' },
+        }),
+      })),
+    );
     const app = await freshApp();
 
     const res = await request(app).get('/api/iss');

@@ -70,6 +70,8 @@ describe('formatDayLabel', () => {
   });
 
   it('falls back to a short date further out', () => {
-    expect(formatDayLabel(new Date(2026, 10, 5, 6, 0).getTime(), now)).not.toMatch(/Today|Tomorrow/);
+    expect(formatDayLabel(new Date(2026, 10, 5, 6, 0).getTime(), now)).not.toMatch(
+      /Today|Tomorrow/,
+    );
   });
 });

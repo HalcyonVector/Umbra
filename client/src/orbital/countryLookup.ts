@@ -66,12 +66,17 @@ export function pointInPolygon(lon: number, lat: number, rings: PolygonCoords): 
 }
 
 /** GeoJSON MultiPolygon test: inside any one of the constituent polygons. */
-export function pointInMultiPolygon(lon: number, lat: number, polygons: MultiPolygonCoords): boolean {
+export function pointInMultiPolygon(
+  lon: number,
+  lat: number,
+  polygons: MultiPolygonCoords,
+): boolean {
   return polygons.some((rings) => pointInPolygon(lon, lat, rings));
 }
 
 export function pointInGeometry(lon: number, lat: number, geometry: CountryGeometry): boolean {
-  if (geometry.type === 'Polygon') return pointInPolygon(lon, lat, geometry.coordinates as PolygonCoords);
+  if (geometry.type === 'Polygon')
+    return pointInPolygon(lon, lat, geometry.coordinates as PolygonCoords);
   return pointInMultiPolygon(lon, lat, geometry.coordinates as MultiPolygonCoords);
 }
 
@@ -114,7 +119,11 @@ function inBBox(lon: number, lat: number, bbox: [number, number, number, number]
  * east, can under-match near the seam), a known, minor limitation, in the
  * same spirit as Fault-Line's coarse rectangular tectonic-region boxes.
  */
-export function findCountryAt(lon: number, lat: number, countries: CountryFeature[]): string | null {
+export function findCountryAt(
+  lon: number,
+  lat: number,
+  countries: CountryFeature[],
+): string | null {
   for (const country of countries) {
     if (!inBBox(lon, lat, country.bbox)) continue;
     if (pointInGeometry(lon, lat, country.geometry)) return country.name;

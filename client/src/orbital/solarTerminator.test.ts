@@ -59,7 +59,12 @@ describe('isDaylight', () => {
 
 describe('terminatorLatitudeDeg', () => {
   it('returns a latitude where solar elevation is actually ~0, across many longitudes and dates', () => {
-    const dates = ['2026-03-25T10:00:00Z', '2026-06-21T00:00:00Z', '2026-09-10T18:30:00Z', '2026-12-21T06:00:00Z'];
+    const dates = [
+      '2026-03-25T10:00:00Z',
+      '2026-06-21T00:00:00Z',
+      '2026-09-10T18:30:00Z',
+      '2026-12-21T06:00:00Z',
+    ];
     for (const iso of dates) {
       const date = new Date(iso);
       for (let lon = -180; lon <= 180; lon += 20) {

@@ -25,20 +25,20 @@ function showDiagnosticBanner(title: string, detail: string) {
 }
 
 if (import.meta.env.DEV) {
-window.addEventListener('error', (event) => {
-  showDiagnosticBanner(
-    `Uncaught error: ${event.message}`,
-    `${event.filename}:${event.lineno}:${event.colno}\n${event.error?.stack ?? '(no stack)'}`,
-  );
-});
+  window.addEventListener('error', (event) => {
+    showDiagnosticBanner(
+      `Uncaught error: ${event.message}`,
+      `${event.filename}:${event.lineno}:${event.colno}\n${event.error?.stack ?? '(no stack)'}`,
+    );
+  });
 
-window.addEventListener('unhandledrejection', (event) => {
-  const reason = event.reason;
-  showDiagnosticBanner(
-    'Unhandled promise rejection',
-    reason instanceof Error ? (reason.stack ?? reason.message) : String(reason),
-  );
-});
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = event.reason;
+    showDiagnosticBanner(
+      'Unhandled promise rejection',
+      reason instanceof Error ? (reason.stack ?? reason.message) : String(reason),
+    );
+  });
 }
 
 // Not wrapped in <React.StrictMode>: its dev-only double effect run would

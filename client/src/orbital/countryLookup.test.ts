@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { pointInRing, pointInPolygon, pointInMultiPolygon, computeBBox, findCountryAt, type CountryFeature } from './countryLookup';
+import {
+  pointInRing,
+  pointInPolygon,
+  pointInMultiPolygon,
+  computeBBox,
+  findCountryAt,
+  type CountryFeature,
+} from './countryLookup';
 
 const SQUARE: [number, number][] = [
   [0, 0],
@@ -125,7 +132,11 @@ describe('computeBBox', () => {
 
 describe('findCountryAt', () => {
   const countries: CountryFeature[] = [
-    { name: 'Squareland', geometry: { type: 'Polygon', coordinates: [SQUARE] }, bbox: computeBBox({ type: 'Polygon', coordinates: [SQUARE] }) },
+    {
+      name: 'Squareland',
+      geometry: { type: 'Polygon', coordinates: [SQUARE] },
+      bbox: computeBBox({ type: 'Polygon', coordinates: [SQUARE] }),
+    },
   ];
 
   it('finds the country containing the point', () => {

@@ -15,8 +15,21 @@ function mockPrimaryResponse() {
       number: 2,
       iss_expedition: 73,
       people: [
-        { name: 'Test Astronaut One', agency: 'NASA', position: 'Commander', spacecraft: 'Crew Dragon', iss: true, country: 'United States' },
-        { name: 'Test Astronaut Two', agency: 'CMSA', position: 'Flight Engineer', iss: false, country: 'China' },
+        {
+          name: 'Test Astronaut One',
+          agency: 'NASA',
+          position: 'Commander',
+          spacecraft: 'Crew Dragon',
+          iss: true,
+          country: 'United States',
+        },
+        {
+          name: 'Test Astronaut Two',
+          agency: 'CMSA',
+          position: 'Flight Engineer',
+          iss: false,
+          country: 'China',
+        },
       ],
     }),
   };
@@ -43,7 +56,10 @@ describe('GET /api/astros', () => {
   });
 
   it('normalizes the detailed roster from the primary feed', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => mockPrimaryResponse()));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => mockPrimaryResponse()),
+    );
     const app = await freshApp();
 
     const res = await request(app).get('/api/astros');
@@ -51,12 +67,19 @@ describe('GET /api/astros', () => {
     expect(res.body.count).toBe(2);
     expect(res.body.expedition).toBe(73);
     expect(res.body.source).toBe('people-in-space');
-    expect(res.body.people[0]).toEqual({ name: 'Test Astronaut One', craft: 'Crew Dragon', agency: 'NASA', role: 'Commander', country: 'United States' });
+    expect(res.body.people[0]).toEqual({
+      name: 'Test Astronaut One',
+      craft: 'Crew Dragon',
+      agency: 'NASA',
+      role: 'Commander',
+      country: 'United States',
+    });
     expect(res.body.people[1].craft).toBe('Unknown');
   });
 
   it('falls back to Open Notify when the primary roster is unavailable', async () => {
-    const fetchMock = vi.fn()
+    const fetchMock = vi
+      .fn()
       .mockImplementationOnce(async () => ({ ok: false, status: 404 }))
       .mockImplementationOnce(async () => mockAstrosResponse());
     vi.stubGlobal('fetch', fetchMock);
@@ -67,7 +90,13 @@ describe('GET /api/astros', () => {
     expect(res.body.cached).toBe(false);
     expect(res.body.count).toBe(7);
     expect(res.body.people).toHaveLength(2);
-    expect(res.body.people[0]).toEqual({ name: 'Test Astronaut One', craft: 'ISS', agency: null, role: null, country: null });
+    expect(res.body.people[0]).toEqual({
+      name: 'Test Astronaut One',
+      craft: 'ISS',
+      agency: null,
+      role: null,
+      country: null,
+    });
     expect(res.body.source).toBe('open-notify');
   });
 
@@ -83,7 +112,10 @@ describe('GET /api/astros', () => {
   });
 
   it('returns 502 when the upstream feed fails', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 503 })),
+    );
     const app = await freshApp();
 
     const res = await request(app).get('/api/astros');

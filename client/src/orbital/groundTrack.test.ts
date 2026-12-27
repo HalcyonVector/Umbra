@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { computeGroundSpeedKmh, computeBearingDeg, pruneTrail, type TrackPoint } from './groundTrack';
+import {
+  computeGroundSpeedKmh,
+  computeBearingDeg,
+  pruneTrail,
+  type TrackPoint,
+} from './groundTrack';
 
 describe('computeGroundSpeedKmh', () => {
   it('computes a plausible speed for a realistic ISS-like sample pair', () => {

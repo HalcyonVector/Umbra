@@ -28,7 +28,9 @@ const MS_PER_DAY = 86_400_000;
 export function nodalPrecessionDegPerDay(inclinationDeg: number, periodMinutes: number): number {
   const periodS = periodMinutes * 60;
   const meanMotionRadS = (2 * Math.PI) / periodS;
-  const semiMajorAxisKm = Math.cbrt((GM_EARTH_KM3_S2 * periodS * periodS) / (4 * Math.PI * Math.PI));
+  const semiMajorAxisKm = Math.cbrt(
+    (GM_EARTH_KM3_S2 * periodS * periodS) / (4 * Math.PI * Math.PI),
+  );
   const ratio = EARTH_EQUATORIAL_RADIUS_KM / semiMajorAxisKm;
   const rateRadS = -1.5 * meanMotionRadS * J2 * ratio * ratio * Math.cos(toRadians(inclinationDeg));
   return toDegrees(rateRadS) * 86_400;
@@ -114,8 +116,10 @@ export function propagateSubSatellitePoint(elements: OrbitalElements, atMs: numb
   const periodMs = elements.periodMinutes * 60_000;
 
   const uRad = toRadians(elements.argumentOfLatitudeDeg + (360 / periodMs) * dtMs);
-  const precessionDegPerMs = nodalPrecessionDegPerDay(elements.inclinationDeg, elements.periodMinutes) / MS_PER_DAY;
-  const ascendingNodeLonDeg = elements.ascendingNodeLonDeg + (precessionDegPerMs - EARTH_ROTATION_DEG_PER_MS) * dtMs;
+  const precessionDegPerMs =
+    nodalPrecessionDegPerDay(elements.inclinationDeg, elements.periodMinutes) / MS_PER_DAY;
+  const ascendingNodeLonDeg =
+    elements.ascendingNodeLonDeg + (precessionDegPerMs - EARTH_ROTATION_DEG_PER_MS) * dtMs;
 
   const lat = toDegrees(Math.asin(Math.sin(i) * Math.sin(uRad)));
   const deltaLambdaDeg = toDegrees(Math.atan2(Math.cos(i) * Math.sin(uRad), Math.cos(uRad)));

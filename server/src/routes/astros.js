@@ -5,7 +5,8 @@ const router = Router();
 // Primary: a community-maintained "people in space" feed that includes each
 // person's agency, role, and country, which lets the dashboard show a real
 // crew roster instead of a row of anonymous dots.
-const PRIMARY_URL = 'https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json';
+const PRIMARY_URL =
+  'https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json';
 
 // Fallback: Open Notify's census (name + craft only). Plain http on purpose,
 // see routes/iss.js.

@@ -19,7 +19,9 @@ const EARTH_CIRCUMFERENCE_KM = 2 * Math.PI * EARTH_RADIUS_KM;
 
 function initials(name: string) {
   const parts = name.split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  return (
+    (parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')
+  ).toUpperCase();
 }
 
 function isIssCraft(craft: string) {
@@ -38,11 +40,22 @@ function SessionStat({ label, value, sub }: { label: string; value: string; sub?
 
 /** Left panel: what this session has witnessed, plus who is up there right now. */
 export function MissionPanel({
-  telemetry, crew, crewCount, expedition, sunriseCount, sunsetCount,
-  countriesOverflown, orbitLapCount, totalDistanceKm, className = '',
+  telemetry,
+  crew,
+  crewCount,
+  expedition,
+  sunriseCount,
+  sunsetCount,
+  countriesOverflown,
+  orbitLapCount,
+  totalDistanceKm,
+  className = '',
 }: MissionPanelProps) {
   const earthTrips = totalDistanceKm / EARTH_CIRCUMFERENCE_KM;
-  const tripsLabel = earthTrips < 1 ? `${Math.round(earthTrips * 100)}% of a lap around Earth` : `${earthTrips.toFixed(2)} laps around Earth`;
+  const tripsLabel =
+    earthTrips < 1
+      ? `${Math.round(earthTrips * 100)}% of a lap around Earth`
+      : `${earthTrips.toFixed(2)} laps around Earth`;
 
   const issCrew = crew.filter((c) => isIssCraft(c.craft));
   const otherCrew = crew.filter((c) => !isIssCraft(c.craft));
@@ -56,14 +69,28 @@ export function MissionPanel({
           <span className="card-hint">since you opened the tab</span>
         </header>
         <div className="session-grid">
-          <SessionStat label="km flown" value={Math.round(totalDistanceKm).toLocaleString()} sub={totalDistanceKm > 0 ? tripsLabel : undefined} />
-          <SessionStat label={orbitLapCount === 1 ? 'orbit done' : 'orbits done'} value={String(orbitLapCount)} sub={`now on orbit ${orbitLapCount + 1}`} />
+          <SessionStat
+            label="km flown"
+            value={Math.round(totalDistanceKm).toLocaleString()}
+            sub={totalDistanceKm > 0 ? tripsLabel : undefined}
+          />
+          <SessionStat
+            label={orbitLapCount === 1 ? 'orbit done' : 'orbits done'}
+            value={String(orbitLapCount)}
+            sub={`now on orbit ${orbitLapCount + 1}`}
+          />
           <SessionStat label="sunrises" value={String(sunriseCount)} />
           <SessionStat label="sunsets" value={String(sunsetCount)} />
         </div>
         <div className="fun-facts">
-          <span>{altitudeAsEverestMultiple(telemetry.altitudeKm).toFixed(0)}x higher than Everest</span>
-          {telemetry.orbitalSpeedKmS != null && <span>{speedAsJetMultiple(telemetry.orbitalSpeedKmS).toFixed(0)}x faster than a jetliner</span>}
+          <span>
+            {altitudeAsEverestMultiple(telemetry.altitudeKm).toFixed(0)}x higher than Everest
+          </span>
+          {telemetry.orbitalSpeedKmS != null && (
+            <span>
+              {speedAsJetMultiple(telemetry.orbitalSpeedKmS).toFixed(0)}x faster than a jetliner
+            </span>
+          )}
         </div>
       </section>
 
@@ -73,7 +100,9 @@ export function MissionPanel({
           <span className="badge num">{countriesOverflown.length}</span>
         </header>
         {countriesOverflown.length === 0 ? (
-          <p className="muted">None yet. Most of every orbit is spent over ocean, so give it a few minutes.</p>
+          <p className="muted">
+            None yet. Most of every orbit is spent over ocean, so give it a few minutes.
+          </p>
         ) : (
           <ul className="chip-list">
             {[...countriesOverflown].reverse().map((name) => (
@@ -93,7 +122,9 @@ export function MissionPanel({
           <span className="badge num">{crewCount ?? '–'}</span>
         </header>
         {crew.length === 0 ? (
-          <p className="muted">{crewCount === null ? 'Loading the crew roster.' : 'Crew roster unavailable right now.'}</p>
+          <p className="muted">
+            {crewCount === null ? 'Loading the crew roster.' : 'Crew roster unavailable right now.'}
+          </p>
         ) : (
           <>
             {issCrew.length > 0 && (
@@ -112,9 +143,11 @@ export function MissionPanel({
               <div className="crew-group" key={craft}>
                 <div className="crew-group-title">{craft}</div>
                 <ul className="crew-list">
-                  {otherCrew.filter((c) => c.craft === craft).map((c) => (
-                    <CrewRow key={c.name} member={c} />
-                  ))}
+                  {otherCrew
+                    .filter((c) => c.craft === craft)
+                    .map((c) => (
+                      <CrewRow key={c.name} member={c} />
+                    ))}
                 </ul>
               </div>
             ))}
@@ -129,7 +162,9 @@ function CrewRow({ member }: { member: CrewMember }) {
   const detail = [member.role, member.agency].filter(Boolean).join(' · ');
   return (
     <li className="crew-row">
-      <span className="avatar" aria-hidden="true">{initials(member.name)}</span>
+      <span className="avatar" aria-hidden="true">
+        {initials(member.name)}
+      </span>
       <span className="crew-text">
         <span className="crew-name">{member.name}</span>
         {detail && <span className="crew-detail">{detail}</span>}

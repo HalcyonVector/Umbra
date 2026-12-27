@@ -7,7 +7,11 @@ interface StatStripProps {
   hasFix: boolean;
 }
 
-const SOLAR_LABEL: Record<SolarState, string> = { day: 'Sunlit', night: 'In shadow', twilight: 'Terminator' };
+const SOLAR_LABEL: Record<SolarState, string> = {
+  day: 'Sunlit',
+  night: 'In shadow',
+  twilight: 'Terminator',
+};
 
 // world-atlas uses formal names; a few are too long for a headline.
 const SHORT_NAMES: Record<string, string> = {
@@ -35,9 +39,15 @@ export function StatStrip({ telemetry, solarState, hasFix }: StatStripProps) {
       <div className="stat stat--wide">
         <span className="stat-label">Currently over</span>
         <span className="stat-value stat-value--text" title={telemetry.country ?? undefined}>
-          {hasFix ? (telemetry.country ? SHORT_NAMES[telemetry.country] ?? telemetry.country : 'Open ocean') : 'Locating'}
+          {hasFix
+            ? telemetry.country
+              ? (SHORT_NAMES[telemetry.country] ?? telemetry.country)
+              : 'Open ocean'
+            : 'Locating'}
         </span>
-        <span className="stat-sub num">{telemetry.position ? formatLatLon(telemetry.position.lat, telemetry.position.lon) : dash}</span>
+        <span className="stat-sub num">
+          {telemetry.position ? formatLatLon(telemetry.position.lat, telemetry.position.lon) : dash}
+        </span>
       </div>
 
       <div className="stat">
@@ -55,7 +65,11 @@ export function StatStrip({ telemetry, solarState, hasFix }: StatStripProps) {
           {speedKmh != null ? Math.round(speedKmh).toLocaleString() : dash}
           <small>km/h</small>
         </span>
-        <span className="stat-sub num">{telemetry.orbitalSpeedKmS != null ? `${telemetry.orbitalSpeedKmS.toFixed(2)} km/s` : dash}</span>
+        <span className="stat-sub num">
+          {telemetry.orbitalSpeedKmS != null
+            ? `${telemetry.orbitalSpeedKmS.toFixed(2)} km/s`
+            : dash}
+        </span>
       </div>
 
       <div className="stat">
@@ -64,7 +78,10 @@ export function StatStrip({ telemetry, solarState, hasFix }: StatStripProps) {
           <span className="solar-dot" aria-hidden="true" />
           {SOLAR_LABEL[solarState]}
         </span>
-        <span className="stat-sub num" title="Sun elevation directly below the station">sun {telemetry.elevationDeg >= 0 ? '+' : ''}{telemetry.elevationDeg.toFixed(0)}°</span>
+        <span className="stat-sub num" title="Sun elevation directly below the station">
+          sun {telemetry.elevationDeg >= 0 ? '+' : ''}
+          {telemetry.elevationDeg.toFixed(0)}°
+        </span>
       </div>
 
       <div className="stat stat--orbit">

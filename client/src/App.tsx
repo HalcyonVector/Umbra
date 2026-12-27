@@ -8,19 +8,52 @@ import { useIssFeed } from './inputs/useIssFeed';
 import { useCrewFeed } from './inputs/useCrewFeed';
 import { useWakeLock } from './inputs/useWakeLock';
 import { solarElevationDeg } from './orbital/solarTerminator';
-import { ISS_MEAN_ALTITUDE_KM, orbitalPhase as fallbackOrbitalPhase, groundSpeedToOrbitalSpeedKmS, didOrbitWrap } from './orbital/orbitalMechanics';
-import { computeGroundSpeedKmh, computeBearingDeg, pruneTrail, type TrackPoint } from './orbital/groundTrack';
-import { findCountryAt, computeBBox, type CountryFeature, type CountryGeometry } from './orbital/countryLookup';
-import { deriveOrbitalElements, propagateSubSatellitePoint, orbitalPhaseAt, type OrbitalElements } from './orbital/groundTrackPropagator';
-import { predictVisiblePasses, predictLocalTwilightTransition, findBestViewingSpotNow } from './orbital/eventPrediction';
+import {
+  ISS_MEAN_ALTITUDE_KM,
+  orbitalPhase as fallbackOrbitalPhase,
+  groundSpeedToOrbitalSpeedKmS,
+  didOrbitWrap,
+} from './orbital/orbitalMechanics';
+import {
+  computeGroundSpeedKmh,
+  computeBearingDeg,
+  pruneTrail,
+  type TrackPoint,
+} from './orbital/groundTrack';
+import {
+  findCountryAt,
+  computeBBox,
+  type CountryFeature,
+  type CountryGeometry,
+} from './orbital/countryLookup';
+import {
+  deriveOrbitalElements,
+  propagateSubSatellitePoint,
+  orbitalPhaseAt,
+  type OrbitalElements,
+} from './orbital/groundTrackPropagator';
+import {
+  predictVisiblePasses,
+  predictLocalTwilightTransition,
+  findBestViewingSpotNow,
+} from './orbital/eventPrediction';
 import { calculateFix, tleEpochMs, REFRESH_TLE_AGE_MS, type Tle } from './orbital/publishedOrbit';
 import { slantRangeKm, shadowDepressionDeg } from './orbital/visibility';
 import { haversineDistanceKm } from './orbital/greatCircle';
 import { loadTrail, saveTrail } from './lib/trailStore';
-import { crossedMilestones, DISTANCE_MILESTONES_KM, COUNTRY_MILESTONES, LAP_MILESTONES } from './lib/milestones';
 import {
-  hasSeenOnboarding, loadStoredMinElevation, loadStoredObserver, markOnboardingSeen,
-  saveStoredMinElevation, saveStoredObserver,
+  crossedMilestones,
+  DISTANCE_MILESTONES_KM,
+  COUNTRY_MILESTONES,
+  LAP_MILESTONES,
+} from './lib/milestones';
+import {
+  hasSeenOnboarding,
+  loadStoredMinElevation,
+  loadStoredObserver,
+  markOnboardingSeen,
+  saveStoredMinElevation,
+  saveStoredObserver,
 } from './lib/localSettings';
 import { MapScene } from './components/MapScene';
 import { TopBar } from './components/TopBar';
@@ -43,8 +76,13 @@ const TWILIGHT_BAND_DEG = 2;
 
 type MobileTab = 'map' | 'passes' | 'mission';
 
-function resolveSolarState(isDaylight: boolean, elevationDeg: number, altitudeKm: number): SolarState {
-  if (Math.abs(elevationDeg + shadowDepressionDeg(altitudeKm)) < TWILIGHT_BAND_DEG) return 'twilight';
+function resolveSolarState(
+  isDaylight: boolean,
+  elevationDeg: number,
+  altitudeKm: number,
+): SolarState {
+  if (Math.abs(elevationDeg + shadowDepressionDeg(altitudeKm)) < TWILIGHT_BAND_DEG)
+    return 'twilight';
   return isDaylight ? 'day' : 'night';
 }
 
@@ -56,7 +94,9 @@ export default function App() {
   const prevCountryMilestoneRef = useRef(0);
   const prevLapMilestoneRef = useRef(0);
 
-  const [observer, setObserverState] = useState<{ lat: number; lon: number } | null>(() => loadStoredObserver());
+  const [observer, setObserverState] = useState<{ lat: number; lon: number } | null>(() =>
+    loadStoredObserver(),
+  );
   const [minElevationDeg, setMinElevationDeg] = useState(() => loadStoredMinElevation(10));
   const [geolocationStatus, setGeolocationStatus] = useState<GeolocationStatus>('idle');
   const [showTour, setShowTour] = useState(() => !hasSeenOnboarding());
@@ -67,7 +107,9 @@ export default function App() {
   // live fixes replace it as soon as two have arrived.
   const [tle, setTle] = useState<Tle | null>(seed.tle);
   const [calculated, setCalculated] = useState(() => calculateFix(seed.tle, Date.now()));
-  const [orbitalElements, setOrbitalElements] = useState<OrbitalElements | null>(calculated?.elements ?? null);
+  const [orbitalElements, setOrbitalElements] = useState<OrbitalElements | null>(
+    calculated?.elements ?? null,
+  );
   const [sunriseCount, setSunriseCount] = useState(0);
   const [sunsetCount, setSunsetCount] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -89,7 +131,10 @@ export default function App() {
   // reference each render was resetting that timer before it ever reached
   // its 6s duration, so toasts never auto-dismissed.
   const addToast = useCallback((message: string) => {
-    setToasts((t) => [...t, { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, message }]);
+    setToasts((t) => [
+      ...t,
+      { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, message },
+    ]);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
@@ -134,7 +179,10 @@ export default function App() {
       };
       if (geo.type !== 'FeatureCollection' || !geo.features) return [];
       return geo.features
-        .filter((f) => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon'))
+        .filter(
+          (f) =>
+            f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon'),
+        )
         .map((f) => ({
           name: f.properties?.name ?? 'Unknown territory',
           geometry: f.geometry,
@@ -150,7 +198,11 @@ export default function App() {
   // trail, but only from genuinely new samples (not a cached poll repeat).
   useEffect(() => {
     if (!livePosition) return;
-    const curr: TrackPoint = { lat: livePosition.lat, lon: livePosition.lon, timeMs: livePosition.timestampMs };
+    const curr: TrackPoint = {
+      lat: livePosition.lat,
+      lon: livePosition.lon,
+      timeMs: livePosition.timestampMs,
+    };
     const prev = prevPositionRef.current;
     if (prev && prev.timeMs === curr.timeMs) return;
 
@@ -180,15 +232,19 @@ export default function App() {
   useEffect(() => {
     if (tle && Date.now() - tleEpochMs(tle) < REFRESH_TLE_AGE_MS) return;
     let cancelled = false;
-    fetchTle().then((next) => {
-      if (cancelled) return;
-      const fix = calculateFix(next, Date.now());
-      setTle(next);
-      if (!fix) return;
-      setCalculated(fix);
-      setOrbitalElements((current) => (prevPositionRef.current ? current : fix.elements));
-    }).catch(() => {});
-    return () => { cancelled = true; };
+    fetchTle()
+      .then((next) => {
+        if (cancelled) return;
+        const fix = calculateFix(next, Date.now());
+        setTle(next);
+        if (!fix) return;
+        setCalculated(fix);
+        setOrbitalElements((current) => (prevPositionRef.current ? current : fix.elements));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -229,7 +285,9 @@ export default function App() {
 
   const telemetry: OrbitalTelemetry = useMemo(() => {
     const crewCount = crewFeedCount ?? 0;
-    const phase = orbitalElements ? orbitalPhaseAt(orbitalElements, nowMs) : fallbackOrbitalPhase(nowMs);
+    const phase = orbitalElements
+      ? orbitalPhaseAt(orbitalElements, nowMs)
+      : fallbackOrbitalPhase(nowMs);
 
     if (!displayPosition) {
       return {
@@ -249,10 +307,14 @@ export default function App() {
 
     const date = new Date(nowMs);
     const elevationDeg = solarElevationDeg(displayPosition.lat, displayPosition.lon, date);
-    const orbitalSpeedKmS = measuredVelocityKmh != null
-      ? measuredVelocityKmh / 3600
-      : groundSpeedKmh != null ? groundSpeedToOrbitalSpeedKmS(groundSpeedKmh, altitudeKm)
-        : calculated ? calculated.velocityKmh / 3600 : null;
+    const orbitalSpeedKmS =
+      measuredVelocityKmh != null
+        ? measuredVelocityKmh / 3600
+        : groundSpeedKmh != null
+          ? groundSpeedToOrbitalSpeedKmS(groundSpeedKmh, altitudeKm)
+          : calculated
+            ? calculated.velocityKmh / 3600
+            : null;
 
     return {
       altitudeKm,
@@ -269,9 +331,25 @@ export default function App() {
       crewCount,
       orbitalPhase: phase,
     };
-  }, [displayPosition, orbitalElements, nowMs, countries, groundSpeedKmh, bearingDeg, crewFeedCount, altitudeKm, measuredAltitudeKm, measuredVelocityKmh, calculated]);
+  }, [
+    displayPosition,
+    orbitalElements,
+    nowMs,
+    countries,
+    groundSpeedKmh,
+    bearingDeg,
+    crewFeedCount,
+    altitudeKm,
+    measuredAltitudeKm,
+    measuredVelocityKmh,
+    calculated,
+  ]);
 
-  const solarState = resolveSolarState(telemetry.isDaylight, telemetry.elevationDeg, telemetry.altitudeKm);
+  const solarState = resolveSolarState(
+    telemetry.isDaylight,
+    telemetry.elevationDeg,
+    telemetry.altitudeKm,
+  );
 
   // Counts the instant the continuously-ticking solar computation says the
   // ISS actually crossed the terminator, a detected, not merely reported, event.
@@ -313,7 +391,13 @@ export default function App() {
 
   useEffect(() => {
     if (!observer || !displayPosition) return;
-    const rangeKm = slantRangeKm(observer.lat, observer.lon, displayPosition.lat, displayPosition.lon, altitudeKm);
+    const rangeKm = slantRangeKm(
+      observer.lat,
+      observer.lon,
+      displayPosition.lat,
+      displayPosition.lon,
+      altitudeKm,
+    );
     setClosestApproachKm((prev) => (prev === null || rangeKm < prev ? rangeKm : prev));
   }, [observer, displayPosition, altitudeKm]);
 
@@ -321,7 +405,11 @@ export default function App() {
   // stats, firing exactly once per threshold as each running total actually
   // crosses it (see lib/milestones.ts), never re-firing on re-render.
   useEffect(() => {
-    const crossed = crossedMilestones(prevDistanceMilestoneRef.current, totalDistanceKm, DISTANCE_MILESTONES_KM);
+    const crossed = crossedMilestones(
+      prevDistanceMilestoneRef.current,
+      totalDistanceKm,
+      DISTANCE_MILESTONES_KM,
+    );
     crossed.forEach((m) => addToast(`${m.toLocaleString()} km flown this session`));
     prevDistanceMilestoneRef.current = totalDistanceKm;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -330,7 +418,9 @@ export default function App() {
   useEffect(() => {
     const count = countriesOverflown.length;
     const crossed = crossedMilestones(prevCountryMilestoneRef.current, count, COUNTRY_MILESTONES);
-    crossed.forEach((m) => addToast(`${m} ${m === 1 ? 'country' : 'countries'} overflown this session`));
+    crossed.forEach((m) =>
+      addToast(`${m} ${m === 1 ? 'country' : 'countries'} overflown this session`),
+    );
     prevCountryMilestoneRef.current = count;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [countriesOverflown.length]);
@@ -348,11 +438,22 @@ export default function App() {
   const predictedPasses = useMemo(
     () =>
       orbitalElements && observer
-        ? predictVisiblePasses(orbitalElements, observer.lat, observer.lon, ISS_MEAN_ALTITUDE_KM, orbitalElements.epochMs, PASS_WINDOW_MS, { minElevationDeg })
+        ? predictVisiblePasses(
+            orbitalElements,
+            observer.lat,
+            observer.lon,
+            ISS_MEAN_ALTITUDE_KM,
+            orbitalElements.epochMs,
+            PASS_WINDOW_MS,
+            { minElevationDeg },
+          )
         : [],
     [orbitalElements, observer?.lat, observer?.lon, minElevationDeg],
   );
-  const upcomingPasses = useMemo(() => predictedPasses.filter((p) => p.endMs > nowMs), [predictedPasses, nowMs]);
+  const upcomingPasses = useMemo(
+    () => predictedPasses.filter((p) => p.endMs > nowMs),
+    [predictedPasses, nowMs],
+  );
 
   // The map's night-mask and a couple of other multi-minute-horizon
   // predictions below don't need sub-minute precision, so they recompute on
@@ -373,8 +474,13 @@ export default function App() {
   const extendedPasses = useMemo(() => {
     if (!orbitalElements || !observer || upcomingPasses.length > 0) return [];
     return predictVisiblePasses(
-      orbitalElements, observer.lat, observer.lon, ISS_MEAN_ALTITUDE_KM,
-      orbitalElements.epochMs, FALLBACK_PASS_WINDOW_MS, { minElevationDeg },
+      orbitalElements,
+      observer.lat,
+      observer.lon,
+      ISS_MEAN_ALTITUDE_KM,
+      orbitalElements.epochMs,
+      FALLBACK_PASS_WINDOW_MS,
+      { minElevationDeg },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [observer?.lat, observer?.lon, minElevationDeg, upcomingPasses.length, minuteKey]);
@@ -407,7 +513,10 @@ export default function App() {
   }, [orbitalElements, minuteKey]);
 
   const goldenWindowCountry = useMemo(
-    () => (goldenWindowSpot ? findCountryAt(goldenWindowSpot.lon, goldenWindowSpot.lat, countries) : null),
+    () =>
+      goldenWindowSpot
+        ? findCountryAt(goldenWindowSpot.lon, goldenWindowSpot.lat, countries)
+        : null,
     [goldenWindowSpot, countries],
   );
 
@@ -484,7 +593,11 @@ export default function App() {
           onPick={handlePickOnMap}
         />
 
-        <StatStrip telemetry={telemetry} solarState={solarState} hasFix={displayPosition !== null} />
+        <StatStrip
+          telemetry={telemetry}
+          solarState={solarState}
+          hasFix={displayPosition !== null}
+        />
 
         <MissionPanel
           className="pane pane--mission"
@@ -520,11 +633,13 @@ export default function App() {
       </main>
 
       <nav className="tabbar glass" aria-label="Sections">
-        {([
-          ['map', 'Live map'],
-          ['passes', 'Passes'],
-          ['mission', 'Mission'],
-        ] as [MobileTab, string][]).map(([id, label]) => (
+        {(
+          [
+            ['map', 'Live map'],
+            ['passes', 'Passes'],
+            ['mission', 'Mission'],
+          ] as [MobileTab, string][]
+        ).map(([id, label]) => (
           <button
             key={id}
             type="button"
@@ -533,7 +648,9 @@ export default function App() {
             aria-current={mobileTab === id ? 'page' : undefined}
           >
             {label}
-            {id === 'passes' && passBadge !== null && <span className="tab-badge num">{passBadge}</span>}
+            {id === 'passes' && passBadge !== null && (
+              <span className="tab-badge num">{passBadge}</span>
+            )}
           </button>
         ))}
       </nav>
