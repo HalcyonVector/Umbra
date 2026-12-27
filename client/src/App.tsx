@@ -448,6 +448,7 @@ export default function App() {
             { minElevationDeg },
           )
         : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the observer's position matters
     [orbitalElements, observer?.lat, observer?.lon, minElevationDeg],
   );
   const upcomingPasses = useMemo(
