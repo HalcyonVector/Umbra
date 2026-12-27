@@ -163,7 +163,7 @@ function normalizeLon(lon: number) {
 
 // A radar-style pulsing halo around a solid dot, an HTML marker (not a
 // Leaflet CircleMarker) so it's a plain div, animatable with ordinary CSS
-// (see .iss-marker-icon in App.css) rather than fighting SVG presentation
+// (see .iss-marker-icon in styles/) rather than fighting SVG presentation
 // attributes.
 const ISS_ICON = L.divIcon({
   className: 'iss-marker-icon',

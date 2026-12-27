@@ -166,7 +166,7 @@ Umbra/
     ├── scripts/update-seed.mjs          # Fetches the orbit and crew list bundled with each build
     └── src/
         ├── App.tsx                      # State, derived telemetry, prediction wiring
-        ├── App.css                      # Design system and responsive layout
+        ├── App.css, styles/             # Design system and responsive layout
         ├── components/
         │   ├── MapScene.tsx             # Leaflet map, trails, night shading, follow and pick
         │   ├── TopBar.tsx               # Brand, feed status, clocks
