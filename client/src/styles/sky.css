@@ -1,0 +1,90 @@
+/* The sky chart, small beside the passes and large in its own view. */
+.sky-plot {
+  display: block;
+  width: 100%;
+}
+
+.sky-plot-sky {
+  fill: #0a1222;
+  stroke: #ffffff40;
+  stroke-width: 0.6;
+}
+
+.sky-plot-ring,
+.sky-plot-constellation {
+  fill: none;
+  stroke: #ffffff24;
+  stroke-width: 0.5;
+}
+
+.sky-plot-constellation {
+  stroke: #8fa6d04d;
+}
+
+.sky-plot-star {
+  fill: #e6ecff;
+}
+
+.sky-plot-compass {
+  fill: var(--quiet);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.sky-plot--large .sky-plot-compass {
+  font-size: 7px;
+}
+
+.sky-plot-name {
+  fill: #b9c6e4;
+  font-size: 4px;
+}
+
+.sky-plot-track {
+  fill: none;
+  stroke: var(--amber);
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.sky-plot-end {
+  fill: var(--amber);
+}
+
+.sky-plot-mark {
+  fill: var(--amber);
+  font-size: 5.4px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #0a1222;
+  stroke-width: 1.6px;
+}
+
+.sky-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 24px clamp(32px, 6vw, 110px);
+  align-items: start;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 4px var(--edge) 16px;
+}
+
+.sky-view > .sky-plot {
+  max-height: calc(100dvh - 150px);
+}
+
+.sky-side {
+  display: grid;
+  gap: 22px;
+}
+
+@media (max-width: 900px) {
+  .sky-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sky-plot-name {
+    font-size: 5.5px;
+  }
+}

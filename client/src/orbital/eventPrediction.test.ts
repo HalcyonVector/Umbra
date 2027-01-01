@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   predictTerminatorCrossings,
-  predictVisiblePasses,
+  findVisiblePasses,
   predictLocalTwilightTransition,
   findBestViewingSpotNow,
   isNotablePass,
@@ -17,6 +17,20 @@ import { subsolarPoint, isDaylight, solarElevationDeg } from './solarTerminator'
 import { satelliteElevationDeg } from './visibility';
 import { destinationPoint, EARTH_RADIUS_KM } from './greatCircle';
 import { ISS_MEAN_ALTITUDE_KM, ISS_MEAN_PERIOD_MIN } from './orbitalMechanics';
+import { locateFromElements } from './publishedOrbit';
+
+/** The pass search on the simplified orbit that live fixes produce. */
+function predictVisiblePasses(
+  elements: OrbitalElements,
+  lat: number,
+  lon: number,
+  altitudeKm: number,
+  ...rest: number[] | [number, number, object]
+) {
+  const [fromMs, windowMs, options, stepMs] = rest as [number, number?, object?, number?];
+  const locate = locateFromElements(elements, altitudeKm);
+  return findVisiblePasses(locate, lat, lon, fromMs, windowMs, options, stepMs);
+}
 
 const QUARTER_CIRCUMFERENCE_KM = (Math.PI * EARTH_RADIUS_KM) / 2;
 const EPOCH = Date.parse('2026-09-10T06:00:00Z');

@@ -9,7 +9,7 @@
 // content-hashed JS/CSS bundle filename that changes on every deploy, a
 // cached index.html kept pointing at old, still-cached bundle files. A
 // visitor could stay stuck on a build from several deploys ago indefinitely.
-const CACHE_NAME = 'umbra-v4';
+const CACHE_NAME = 'umbra-v5';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -1,24 +1,21 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { solarDeclinationDeg, terminatorLatitudeDeg } from '../orbital/solarTerminator';
+import { createEarthLayer, type EarthLayer } from '../map/earthTiles';
 import type { LatLonLike } from '../map/projection';
 
-// Basemap: Esri's World Dark Gray Canvas, a free tiled basemap that needs no
-// API key (CARTO's dark tiles started requiring one for non-localhost
-// sites). Place names come as a separate transparent layer drawn above the
-// night shading so they stay readable on the dark side.
-const BASE_TILE_URL =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+// Place names come as a transparent layer from Esri that needs no API key,
+// drawn above the pictures of Earth so they stay readable on the night side.
 const LABEL_TILE_URL =
   'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
 const TILE_ATTRIBUTION =
-  'Basemap &copy; <a href="https://www.esri.com" target="_blank" rel="noreferrer">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
+  'Place names &copy; <a href="https://www.esri.com" target="_blank" rel="noreferrer">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
 const TILE_MAX_NATIVE_ZOOM = 16;
 
-const OBSERVED_TRAIL_COLOR = '#a5b4fc';
-const PREDICTED_TRAIL_COLOR = '#5eead4';
-const NIGHT_FILL = '#03050a';
+const OBSERVED_TRAIL_COLOR = '#ffffff';
+const PREDICTED_TRAIL_COLOR = '#ffc45c';
+/** How often the edge of night is redrawn. It moves a quarter of a degree a minute. */
+const SUN_REFRESH_MS = 2 * 60_000;
 
 // The observed ("living cartography") trail renders as this many discrete
 // polyline segments instead of one dashed line, each a little more opaque
@@ -105,44 +102,6 @@ function buildFadingSegments(unwrapped: [number, number][], count: number): Trai
   return segments;
 }
 
-// Leaflet's default CRS is also Web Mercator, which diverges at the true
-// poles, 85deg is the conventional safe edge (same bound Leaflet's own
-// examples use), well past the ISS's real +-51.6deg range.
-const POLAR_EDGE_LAT = 85;
-
-// The night polygon spans three world widths (-540..540 deg) so the shading
-// stays continuous when the view sits across the antimeridian. A single
-// -180..180 copy left the far side of the 180 deg line unshaded, drawing a
-// hard vertical edge through the Pacific.
-const NIGHT_SPAN_WORLDS = 3;
-const NIGHT_SAMPLES_PER_WORLD = 180;
-
-/** A closed polygon tracing the real computed terminator (see orbital/solarTerminator.ts), repeated across several world copies, for the night-side shading overlay. */
-function buildNightPolygon(nowMs: number): [number, number][] {
-  const date = new Date(nowMs);
-  const declination = solarDeclinationDeg(date);
-  const edgeLat = declination >= 0 ? -POLAR_EDGE_LAT : POLAR_EDGE_LAT;
-  const halfSpan = (NIGHT_SPAN_WORLDS * 360) / 2;
-  const samples = NIGHT_SPAN_WORLDS * NIGHT_SAMPLES_PER_WORLD;
-
-  const curve: [number, number][] = [];
-  for (let i = 0; i <= samples; i++) {
-    const lon = -halfSpan + (i / samples) * 2 * halfSpan;
-    const lat = Math.max(
-      -POLAR_EDGE_LAT,
-      Math.min(POLAR_EDGE_LAT, terminatorLatitudeDeg(lon, date)),
-    );
-    curve.push([lat, lon]);
-  }
-  return [[edgeLat, -halfSpan], ...curve, [edgeLat, halfSpan]];
-}
-
-/** Re-centers the (centered-on-0) night polygon on the world copy nearest the view. */
-function shiftNightPolygon(latlngs: [number, number][], referenceLon: number): [number, number][] {
-  const shift = Math.round(referenceLon / 360) * 360;
-  return shift === 0 ? latlngs : latlngs.map(([lat, lon]) => [lat, lon + shift]);
-}
-
 interface MapSceneProps {
   position: LatLonLike | null;
   observedTrail: LatLonLike[];
@@ -161,13 +120,13 @@ function normalizeLon(lon: number) {
   return ((((lon + 180) % 360) + 360) % 360) - 180;
 }
 
-// A radar-style pulsing halo around a solid dot, an HTML marker (not a
+// A ring around a solid dot, an HTML marker (not a
 // Leaflet CircleMarker) so it's a plain div, animatable with ordinary CSS
 // (see .iss-marker-icon in styles/) rather than fighting SVG presentation
 // attributes.
 const ISS_ICON = L.divIcon({
   className: 'iss-marker-icon',
-  html: '<span class="iss-halo"></span><span class="iss-dot"></span><span class="iss-tag">ISS</span>',
+  html: '<span class="iss-halo"></span><span class="iss-dot"></span><span class="iss-tag">Station</span>',
   iconSize: [22, 22],
   iconAnchor: [11, 11],
 });
@@ -180,17 +139,12 @@ const OBSERVER_ICON = L.divIcon({
 });
 
 /**
- * The map is a real, standard tiled basemap (Leaflet + Esri Dark Gray Canvas tiles) -
- * actual coastlines, borders, place names, at full cartographic fidelity -
- * with the ISS's live position (a pulsing marker), its growing "living
- * cartography" ground track (persisted across sessions, see
- * lib/trailStore.ts) rendered as a trail that fades toward the past, a
- * dashed preview of where it's headed next, an observer marker, and a real
- * day/night terminator overlay layered on top. Pan and zoom are native
- * Leaflet behavior: drag in any direction, scroll/pinch to zoom, wraps
- * seamlessly around the antimeridian.
+ * The flat map: Earth by day and night, the station, the path it has flown
+ * (kept between visits, see lib/trailStore.ts), the next 3 hours and the
+ * visitor's own place. Drag to pan, scroll or pinch to zoom; it wraps round
+ * the date line.
  */
-export function MapScene({
+export default function MapScene({
   position,
   observedTrail,
   predictedTrail,
@@ -215,7 +169,7 @@ export function MapScene({
   onPickRef.current = onPick;
   const observedLineRefs = useRef<L.Polyline[]>([]);
   const predictedLineRef = useRef<L.Polyline | null>(null);
-  const nightLayerRef = useRef<L.Polygon | null>(null);
+  const earthLayerRef = useRef<EarthLayer | null>(null);
   const hasCenteredRef = useRef(false);
 
   // Raw (un-shifted, canonical +-180deg) coordinates for every custom layer,
@@ -226,14 +180,13 @@ export function MapScene({
   const rawObservedSegmentsRef = useRef<TrailSegment[]>([]);
   const rawPredictedRef = useRef<[number, number][]>([]);
   const rawObserverRef = useRef<[number, number] | null>(null);
-  const rawNightRef = useRef<[number, number][]>([]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, {
       worldCopyJump: true,
       minZoom: 2,
-      maxZoom: 12,
+      maxZoom: 10,
       zoomControl: false,
       attributionControl: true,
       zoomSnap: 0.5,
@@ -252,11 +205,9 @@ export function MapScene({
       });
     });
 
-    L.tileLayer(BASE_TILE_URL, {
-      attribution: TILE_ATTRIBUTION,
-      maxNativeZoom: TILE_MAX_NATIVE_ZOOM,
-      maxZoom: 18,
-    }).addTo(map);
+    const earth = createEarthLayer(Date.now());
+    earth.addTo(map);
+    earthLayerRef.current = earth;
 
     // Labels sit in their own pane above the overlay pane (night shading,
     // trails) but below markers, and never intercept clicks.
@@ -265,6 +216,7 @@ export function MapScene({
     labelPane.style.pointerEvents = 'none';
     L.tileLayer(LABEL_TILE_URL, {
       pane: 'labels',
+      attribution: TILE_ATTRIBUTION,
       maxNativeZoom: TILE_MAX_NATIVE_ZOOM,
       maxZoom: 18,
     }).addTo(map);
@@ -282,9 +234,6 @@ export function MapScene({
       }
       if (rawPredictedRef.current.length > 0 && predictedLineRef.current) {
         predictedLineRef.current.setLatLngs(shiftLatLngs(rawPredictedRef.current, referenceLon));
-      }
-      if (rawNightRef.current.length > 0 && nightLayerRef.current) {
-        nightLayerRef.current.setLatLngs(shiftNightPolygon(rawNightRef.current, referenceLon));
       }
       const lines = observedLineRefs.current;
       rawObservedSegmentsRef.current.forEach((seg, i) => {
@@ -396,28 +345,10 @@ export function MapScene({
     }
   }, [observer]);
 
-  // The terminator moves slowly (~0.25deg/minute), recomputing it on
-  // minute granularity rather than every render tick keeps this cheap.
-  const minuteKey = Math.floor(nowMs / 60_000);
+  const sunKey = Math.floor(nowMs / SUN_REFRESH_MS);
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    const raw = buildNightPolygon(nowMs);
-    rawNightRef.current = raw;
-    const latlngs = shiftNightPolygon(raw, map.getCenter().lng);
-    if (!nightLayerRef.current) {
-      nightLayerRef.current = L.polygon(latlngs, {
-        color: 'transparent',
-        weight: 0,
-        fillColor: NIGHT_FILL,
-        fillOpacity: 0.42,
-        interactive: false,
-      }).addTo(map);
-    } else {
-      nightLayerRef.current.setLatLngs(latlngs);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minuteKey]);
+    earthLayerRef.current?.setTime(sunKey * SUN_REFRESH_MS);
+  }, [sunKey]);
 
   const zoom = (delta: number) => mapRef.current?.setZoom(mapRef.current.getZoom() + delta);
 
@@ -436,22 +367,8 @@ export function MapScene({
           className={`map-btn map-btn--follow${follow ? ' is-on' : ''}`}
           onClick={() => onFollowChange(!follow)}
           aria-pressed={follow}
-          title={follow ? 'Following the ISS' : 'Follow the ISS'}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="8" cy="8" r="2.4" />
-            <path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2" />
-          </svg>
-          <span>{follow ? 'Following' : 'Follow ISS'}</span>
+          {follow ? 'Following the station' : 'Follow the station'}
         </button>
         <div className="map-zoom">
           <button type="button" className="map-btn" onClick={() => zoom(1)} aria-label="Zoom in">
@@ -479,8 +396,8 @@ export function MapScene({
           Next 3 hours
         </li>
         <li>
-          <i className="lg-swatch" />
-          Night side
+          <i className="lg-dot" />
+          City lights, on the night side
         </li>
       </ul>
     </div>

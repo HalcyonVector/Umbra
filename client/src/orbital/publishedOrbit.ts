@@ -7,7 +7,11 @@ import {
   degreesLong,
 } from 'satellite.js';
 import { computeBearingDeg } from './groundTrack';
-import { deriveOrbitalElements, type OrbitalElements } from './groundTrackPropagator';
+import {
+  deriveOrbitalElements,
+  propagateSubSatellitePoint,
+  type OrbitalElements,
+} from './groundTrackPropagator';
 
 /** The station's published orbit, as the two lines of a TLE. */
 export interface Tle {
@@ -64,4 +68,30 @@ export function calculateFix(tle: Tle | null, atMs: number): CalculatedFix | nul
   if (bearing === null) return null;
   const elements = deriveOrbitalElements(a.lat, a.lon, bearing, atMs);
   return elements && { elements, altitudeKm: a.altitudeKm, velocityKmh: a.velocityKmh };
+}
+
+export interface StationPoint {
+  lat: number;
+  lon: number;
+  altitudeKm: number;
+}
+
+/** Answers "where is the station at this moment?", whichever model stands behind it. */
+export type Locate = (atMs: number) => StationPoint | null;
+
+/**
+ * The published orbit run through SGP4. This is what passes are predicted
+ * from: the simplified model below drifts about 1,000 km in a day, which is
+ * enough to move a pass by minutes or to a different part of the sky.
+ */
+export function locateFromTle(tle: Tle | null, nowMs: number): Locate | null {
+  if (!tle || !(Math.abs(nowMs - tleEpochMs(tle)) <= MAX_TLE_AGE_MS)) return null;
+  const satrec = twoline2satrec(tle.line1, tle.line2);
+  if (!positionAt(satrec, nowMs)) return null;
+  return (atMs) => positionAt(satrec, atMs);
+}
+
+/** The circular orbit derived from live fixes, for when there is no usable published one. */
+export function locateFromElements(elements: OrbitalElements, altitudeKm: number): Locate {
+  return (atMs) => ({ ...propagateSubSatellitePoint(elements, atMs), altitudeKm });
 }

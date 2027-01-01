@@ -1,0 +1,135 @@
+/* The view out of the station, with the page's text on the dark band beneath it. */
+.window {
+  position: relative;
+  margin-top: -66px;
+}
+
+.window-frame {
+  position: relative;
+  height: max(440px, calc(100dvh - 280px));
+  background: var(--space);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.window-frame:active {
+  cursor: grabbing;
+}
+
+.window-frame:focus-visible {
+  outline-offset: -3px;
+}
+
+.window-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.window-earth {
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+
+.is-ready .window-earth {
+  opacity: 1;
+}
+
+.window-frame::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 190px;
+  background: linear-gradient(transparent, #05070bb8 55%, var(--space));
+  content: '';
+  pointer-events: none;
+}
+
+.window-missing {
+  position: absolute;
+  inset: 40% var(--edge) auto;
+  text-align: center;
+}
+
+.window-caption {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-top: -96px;
+  padding: 0 var(--edge);
+  pointer-events: none;
+}
+
+.window-caption h1 {
+  min-width: 0;
+  font-size: clamp(38px, 4vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  overflow-wrap: break-word;
+}
+
+.window-caption > div:first-child p {
+  margin-bottom: 4px;
+  font-size: 18px;
+}
+
+.window-facing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  pointer-events: auto;
+}
+
+.window-facing [aria-pressed='true'] {
+  color: var(--amber);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.window-band {
+  display: grid;
+  grid-template-columns: 300px minmax(300px, 1.3fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px 48px;
+  padding: 20px var(--edge) 0;
+}
+
+.pass-brief {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 20px;
+}
+
+.window-note {
+  padding: 12px var(--edge) 0;
+  color: var(--quiet);
+  font-size: 14px;
+}
+
+@media (max-width: 1180px) {
+  .window-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .window {
+    margin-top: 0;
+  }
+
+  .window-frame {
+    height: 62dvh;
+    min-height: 360px;
+  }
+
+  .window-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pass-brief {
+    grid-template-columns: 120px 1fr;
+  }
+}

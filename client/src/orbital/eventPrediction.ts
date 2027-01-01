@@ -8,6 +8,7 @@ import {
   type VisibilityOptions,
 } from './visibility';
 import { destinationPoint } from './greatCircle';
+import type { Locate } from './publishedOrbit';
 
 export interface CrossingPrediction {
   atMs: number;
@@ -136,11 +137,10 @@ function finalizePass(open: OpenPass, endMs: number): PassPrediction {
  * azimuth/elevation track a sky-plot needs to actually show which direction
  * to look, not just how long until it's worth going outside.
  */
-export function predictVisiblePasses(
-  elements: OrbitalElements,
+export function findVisiblePasses(
+  locate: Locate,
   observerLat: number,
   observerLon: number,
-  altitudeKm: number,
   fromMs: number,
   windowMs: number = DEFAULT_PASS_WINDOW_MS,
   options: VisibilityOptions = {},
@@ -151,13 +151,14 @@ export function predictVisiblePasses(
 
   for (let t = 0; t <= windowMs; t += stepMs) {
     const atMs = fromMs + t;
-    const pos = propagateSubSatellitePoint(elements, atMs);
+    const pos = locate(atMs);
+    if (!pos) continue;
     const result = evaluateVisibility(
       observerLat,
       observerLon,
       pos.lat,
       pos.lon,
-      altitudeKm,
+      pos.altitudeKm,
       new Date(atMs),
       options,
     );

@@ -49,3 +49,9 @@ export function formatDayLabel(timeMs: number, nowMs: number = Date.now()): stri
 export function formatClockTime(timeMs: number): string {
   return new Date(timeMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
+
+/** A length of time in words for a sentence, e.g. "4 min" or "50 sec". */
+export function formatMinutes(durationMs: number): string {
+  const seconds = Math.round(durationMs / 1000);
+  return seconds < 60 ? `${seconds} sec` : `${Math.round(seconds / 60)} min`;
+}
