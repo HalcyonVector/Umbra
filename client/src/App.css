@@ -1,6 +1,0 @@
-/* The page's styles, by section. The order matters: later files override earlier ones. */
-@import './styles/base.css';
-@import './styles/cards.css';
-@import './styles/panels.css';
-@import './styles/map.css';
-@import './styles/motion-responsive.css';
